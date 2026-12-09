@@ -12,8 +12,8 @@ HERO_TITLE = "Khảo sát chất lượng<br>giảng dạy"
 HERO_DESC = "Chọn một nhóm tiêu chí bên dưới để đánh giá chất lượng giảng dạy và nhận gợi ý cải thiện học tập phù hợp."
 SHEET_URL = "https://script.google.com/macros/s/AKfycbwbZF_WRJ_dRaRpAKyoCaGukqvxynzsK13xvJBpMNot1CAtkMFQjxKWyidQS-9JOa1bXg/exec"
 
-# Mật khẩu chung cho TẤT CẢ nhà quản lý (đổi chuỗi bên dưới trước khi lưu)
-ADMIN_SHARED_PASSWORD = "HUST_QuanLy@2026"
+# Đặt mật khẩu thật trong Streamlit Secrets (st.secrets["ADMIN_SHARED_PASSWORD"])
+ADMIN_SHARED_PASSWORD = "CHANGE_ME_IN_SECRETS"
 
 BG, BLUE, ACCENT, INK = "#F6EFE4", "#DCEFF6", "#F47C5A", "#1F354D"
 
@@ -247,6 +247,15 @@ if "admin_rows" not in st.session_state:
     st.session_state.admin_rows = None
 
 
+def parse_float_safe(val):
+    try:
+        if val is None or val == "":
+            return None
+        return float(str(val).replace(",", ".").strip())
+    except (ValueError, TypeError):
+        return None
+
+
 def get_shared_admin_password() -> str:
     try:
         if "ADMIN_SHARED_PASSWORD" in st.secrets and st.secrets["ADMIN_SHARED_PASSWORD"]:
@@ -261,7 +270,16 @@ def get_qr_image_url(target_url: str, size: int = 240) -> str:
     return f"https://api.qrserver.com/v1/create-qr-code/?size={size}x{size}&margin=10&data={encoded}"
 
 
-def render_qr_card(target_url: str, title: str = "📱 Mã QR truy cập khảo sát"):
+@st.cache_data(ttl=3600, show_spinner=False)
+def fetch_qr_png(target_url: str, size: int = 400):
+    try:
+        with urllib.request.urlopen(get_qr_image_url(target_url, size=size), timeout=6) as resp:
+            return resp.read()
+    except Exception:
+        return None
+
+
+def render_qr_card(target_url: str, title: str = "📱 Mã QR truy cập khảo sát", key_suffix: str = "default"):
     qr_url = get_qr_image_url(target_url, size=240)
     st.markdown(f'<div class="gcs-card"><h3>{title}</h3>', unsafe_allow_html=True)
     c_qr, c_info = st.columns([1, 1.6])
@@ -272,17 +290,16 @@ def render_qr_card(target_url: str, title: str = "📱 Mã QR truy cập khảo 
     with c_info:
         st.write("Sinh viên có thể quét mã QR bằng camera điện thoại để mở nhanh trang khảo sát:")
         st.code(target_url, language=None)
-        try:
-            with urllib.request.urlopen(get_qr_image_url(target_url, size=400), timeout=6) as resp:
-                png_bytes = resp.read()
+        png_bytes = fetch_qr_png(target_url, size=400)
+        if png_bytes:
             st.download_button(
                 label="⬇️ Tải ảnh mã QR (.png)",
                 data=png_bytes,
                 file_name="qr_khao_sat_chat_luong_giang_day.png",
                 mime="image/png",
-                key=f"dl_qr_{title}",
+                key=f"dl_qr_{key_suffix}",
             )
-        except Exception:
+        else:
             st.caption("Chuột phải vào ảnh QR bên trái và chọn 'Lưu hình ảnh thành...' để tải về.")
     st.markdown("</div>", unsafe_allow_html=True)
 
@@ -295,9 +312,9 @@ def level(v: float):
     return "Cần cải thiện", "#e5684a"
 
 
-def post_to_sheet(payload: dict):
+def post_to_sheet(payload: dict) -> bool:
     if not SHEET_URL:
-        return
+        return False
     try:
         data = json.dumps(payload).encode("utf-8")
         req = urllib.request.Request(
@@ -306,9 +323,10 @@ def post_to_sheet(payload: dict):
             headers={"Content-Type": "text/plain;charset=utf-8"},
             method="POST",
         )
-        urllib.request.urlopen(req, timeout=6)
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            return 200 <= resp.status < 300
     except Exception:
-        pass
+        return False
 
 
 def fetch_admin_rows(key: str):
@@ -385,7 +403,7 @@ with st.sidebar:
         st.session_state.view = "admin"
         st.rerun()
 
-# ===== PHẦN 6: MÀN HÌNH NHÀ QUẢN LÝ (MẬT KHẨU CHUNG CỐ ĐỊNH) =====
+# ===== PHẦN 6: MÀN HÌNH NHÀ QUẢN LÝ =====
 if st.session_state.view == "admin":
     st.markdown('<div class="gcs-card"><h2>📊 Góc Nhà quản lý</h2>', unsafe_allow_html=True)
     shared_pwd = get_shared_admin_password()
@@ -396,31 +414,30 @@ if st.session_state.view == "admin":
             entered_pwd = st.text_input("Mật khẩu chung nhà quản lý", type="password")
             submitted = st.form_submit_button("Đăng nhập")
             if submitted:
-                if entered_pwd == shared_pwd:
+                if entered_pwd == shared_pwd and shared_pwd != "CHANGE_ME_IN_SECRETS":
                     st.session_state.admin_authed = True
+                    valid_rows = []
                     if SHEET_URL:
                         try:
                             res = fetch_admin_rows(entered_pwd)
-                            if not res.get("error"):
-                                raw_rows = res.get("rows", [])
-                                st.session_state.admin_rows = [
-                                    r for r in raw_rows
-                                    if len(r) > 7 and r[3] and str(r[7]).replace(".", "", 1).isdigit()
-                                ]
-                            else:
-                                st.session_state.admin_rows = []
+                            if isinstance(res, dict) and not res.get("error"):
+                                for r in res.get("rows", []):
+                                    score_val = parse_float_safe(r[7]) if isinstance(r, list) and len(r) > 7 else None
+                                    if isinstance(r, list) and len(r) > 7 and r[3] and score_val is not None:
+                                        cleaned = list(r)
+                                        cleaned[7] = score_val
+                                        valid_rows.append(cleaned)
                         except Exception:
-                            st.session_state.admin_rows = []
-                    else:
-                        st.session_state.admin_rows = []
+                            valid_rows = []
+                    st.session_state.admin_rows = valid_rows
                     st.rerun()
                 else:
-                    st.error("Mật khẩu chung chưa đúng. Vui lòng thử lại.")
+                    st.error("Mật khẩu chung chưa đúng hoặc chưa được cấu hình hợp lệ.")
     else:
         rows = st.session_state.admin_rows or []
         st.write(f"Tổng số lượt làm khảo sát hợp lệ: **{len(rows)}**")
         for s in SURVEYS:
-            matched = [float(r[7]) for r in rows if r[3] == s["id"]]
+            matched = [r[7] for r in rows if r[3] == s["id"]]
             avg = sum(matched) / len(matched) if matched else 0.0
             lbl, col = level(avg) if matched else ("Chưa có dữ liệu", "#94a3b8")
             st.markdown(
@@ -439,7 +456,7 @@ if st.session_state.view == "admin":
             st.rerun()
     st.markdown("</div>", unsafe_allow_html=True)
 
-    render_qr_card(APP_URL, title="📱 Mã QR chia sẻ cho sinh viên")
+    render_qr_card(APP_URL, title="📱 Mã QR chia sẻ cho sinh viên", key_suffix="admin")
 
     if st.button("← Quay lại trang khảo sát"):
         st.session_state.view = "home"
@@ -469,7 +486,7 @@ if not st.session_state.user:
         elif go_anon:
             st.session_state.user = {"name": "bạn", "code": "anon", "year": yr}
             st.rerun()
-    render_qr_card(APP_URL, title="📱 Mã QR truy cập nhanh")
+    render_qr_card(APP_URL, title="📱 Mã QR truy cập nhanh", key_suffix="login")
     st.stop()
 
 # ===== PHẦN 8: TRANG CHÍNH KHẢO SÁT =====
@@ -524,7 +541,7 @@ if st.session_state.cur:
                 st.session_state.ans[f"{s_cur['id']}_{idx}"] = val
             avg_score = round(sum(chosen) / len(chosen), 2)
             st.session_state.done[s_cur["id"]] = avg_score
-            post_to_sheet(
+            sent = post_to_sheet(
                 {
                     "time": datetime.now(timezone.utc).isoformat(),
                     "name": user["name"],
@@ -535,6 +552,8 @@ if st.session_state.cur:
                 }
             )
             st.session_state.cur = None
+            if not sent:
+                st.toast("Đã lưu tạm trên phiên hiện tại (chưa đồng bộ được lên Sheet).", icon="⚠️")
             st.rerun()
         elif cancel:
             st.session_state.cur = None
@@ -597,4 +616,4 @@ else:
         mime="text/markdown",
     )
 
-render_qr_card(APP_URL, title="📱 Mã QR chia sẻ link khảo sát")
+render_qr_card(APP_URL, title="📱 Mã QR chia sẻ link khảo sát", key_suffix="home")
