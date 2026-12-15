@@ -19,75 +19,188 @@ SHEET_URL = "https://script.google.com/macros/s/AKfycbwbZF_WRJ_dRaRpAKyoCaGukqvx
 SURVEYS_FILE = Path("surveys_data.json")
 LOCAL_RECORDS_FILE = Path("survey_submissions_local.json")
 
-# Đặt mật khẩu thật trong .streamlit/secrets.toml hoặc Streamlit Cloud Secrets
 DEFAULT_PASS_1 = "CHANGE_PASS_1_IN_SECRETS"
 DEFAULT_PASS_2 = "CHANGE_PASS_2_IN_SECRETS"
+
+DEPARTMENTS = ["SEEE", "SEM", "SME", "SOICT"]
 
 BG, BLUE, ACCENT, INK = "#F6EFE4", "#DCEFF6", "#F47C5A", "#1F354D"
 
 DEFAULT_SURVEYS = [
     {
-        "id": "A",
+        "id": "N2",
+        "icon": "📋",
+        "title": "N2. Công tác chuẩn bị và tổ chức giảng dạy",
+        "desc": "Đề cương, kế hoạch giảng dạy, đúng giờ, phân bổ thời lượng",
+        "qs": [
+            "Đề cương chi tiết và kế hoạch giảng dạy được công bố rõ ràng, đúng tiến độ.",
+            "Thời lượng lý thuyết, thảo luận và thực hành được phân bổ hợp lý.",
+            "Giảng viên lên lớp đúng giờ và duy trì nề nếp học tập hiệu quả."
+        ],
+        "tips": [
+            "Xem trước đề cương và mục tiêu buổi học trước khi lên lớp.",
+            "Lập bảng mốc thời gian ôn tập và nộp bài theo từng tuần.",
+            "Chủ động trao đổi sớm nếu gặp vướng mắc về tiến độ hoặc tài liệu."
+        ],
+    },
+    {
+        "id": "N3",
         "icon": "📚",
-        "title": "Nội dung & Phương pháp",
-        "desc": "Bài giảng, truyền đạt, ví dụ thực tế",
+        "title": "N3. Nội dung và chất lượng kiến thức giảng dạy",
+        "desc": "Tính cập nhật, logic, bám sát chuẩn đầu ra",
         "qs": [
-            "Nội dung bài giảng được trình bày rõ ràng, logic và dễ theo dõi.",
-            "Giảng viên kết hợp linh hoạt phương pháp giảng dạy và ví dụ minh họa sinh động.",
-            "Tài liệu, giáo trình và slide học tập hỗ trợ hiệu quả cho việc tự học."
+            "Nội dung bài giảng có cấu trúc logic, rõ ràng và dễ hệ thống hóa.",
+            "Kiến thức cập nhật, sát với mục tiêu và chuẩn đầu ra của học phần.",
+            "Các ví dụ gắn liền với thực tế giúp dễ hiểu và dễ vận dụng."
         ],
         "tips": [
-            "Đọc trước đề cương và slide bài giảng 15 phút trước giờ lên lớp.",
-            "Ghi chú theo sơ đồ ý chính (Cornell hoặc Mindmap) cho các chương trọng tâm.",
-            "Trao đổi nhóm 3 – 4 bạn sau buổi học để hệ thống hóa các khái niệm khó."
+            "Tóm tắt ý chính từng chương bằng sơ đồ tư duy sau mỗi buổi học.",
+            "Gắn khái niệm lý thuyết với ví dụ thực tế hoặc bài tập tình huống.",
+            "Rà soát lại chuẩn đầu ra học phần để tự kiểm tra mức độ nắm bài."
         ],
     },
     {
-        "id": "B",
-        "icon": "⏰",
-        "title": "Tổ chức & Thời lượng",
-        "desc": "Tiến độ, phân bổ giờ học, đúng giờ",
+        "id": "N4",
+        "icon": "🎯",
+        "title": "N4. Phương pháp và kỹ năng sư phạm",
+        "desc": "Cách truyền đạt, dẫn dắt, khơi gợi tư duy",
         "qs": [
-            "Thời lượng giảng dạy được phân bổ hợp lý giữa lý thuyết và thực hành/thảo luận.",
-            "Lịch trình học tập và kế hoạch kiểm tra được thông báo rõ ràng từ đầu học phần.",
-            "Giảng viên đảm bảo tiến độ môn học và duy trì nề nếp lớp học nghiêm túc."
+            "Phương pháp giảng dạy linh hoạt, thu hút và dễ tiếp thu.",
+            "Giảng viên đặt câu hỏi gợi mở giúp sinh viên chủ động suy nghĩ.",
+            "Nhịp độ giảng bài phù hợp, nhấn mạnh được các trọng tâm khó."
         ],
         "tips": [
-            "Lập lịch ôn tập theo mốc từng tuần dựa trên đề cương chi tiết môn học.",
-            "Chia nhỏ bài tập lớn thành từng mốc hoàn thành trước hạn ít nhất 2 ngày.",
-            "Tận dụng giờ thảo luận trên lớp để giải quyết ngay phần kiến thức chưa rõ."
+            "Ghi chú riêng những ý giảng viên nhấn mạnh hoặc đặt câu hỏi gợi mở.",
+            "Tự giải thích lại một khái niệm khó bằng ngôn ngữ của chính bạn.",
+            "Thảo luận nhóm nhỏ để so sánh cách tiếp cận và giải quyết vấn đề."
         ],
     },
     {
-        "id": "C",
+        "id": "N5",
+        "icon": "🧠",
+        "title": "N5. Năng lực chuyên môn và khả năng truyền đạt",
+        "desc": "Am hiểu chuyên môn sâu, diễn đạt mạch lạc",
+        "qs": [
+            "Giảng viên thể hiện nền tảng chuyên môn vững vàng và cập nhật.",
+            "Diễn đạt mạch lạc, chính xác các thuật ngữ và nguyên lý chuyên ngành.",
+            "Liên kết tốt kiến thức môn học với các môn liên quan."
+        ],
+        "tips": [
+            "Lập sổ tay thuật ngữ và công thức/nguyên lý cốt lõi của môn học.",
+            "Xem lại kiến thức nền tảng của môn tiên quyết khi gặp phần nâng cao.",
+            "Tìm đọc thêm tài liệu tham khảo được giảng viên giới thiệu."
+        ],
+    },
+    {
+        "id": "N6",
         "icon": "💬",
-        "title": "Tương tác & Hỗ trợ",
-        "desc": "Giải đáp, phản hồi, khuyến khích",
+        "title": "N6. Tương tác và hỗ trợ người học",
+        "desc": "Lắng nghe, giải đáp thắc mắc, hỗ trợ học tập",
         "qs": [
-            "Giảng viên cởi mở, lắng nghe và giải đáp thấu đáo thắc mắc của sinh viên.",
-            "Sinh viên được khuyến khích đặt câu hỏi, phản biện và tham gia xây dựng bài.",
-            "Giảng viên phản hồi kịp thời kết quả bài tập, kiểm tra để sinh viên cải thiện."
+            "Giảng viên cởi mở, lắng nghe và giải đáp rõ ràng câu hỏi của sinh viên.",
+            "Khuyến khích sinh viên phát biểu, phản biện và đóng góp ý kiến.",
+            "Có kênh hỗ trợ và định hướng phương pháp học tập kịp thời."
         ],
         "tips": [
-            "Chuẩn bị sẵn 1 – 2 câu hỏi cụ thể trước mỗi buổi học hoặc giờ tư vấn.",
-            "Chủ động gửi email hoặc trao đổi trực tiếp với giảng viên khi gặp vướng mắc.",
-            "Ghi lại nhận xét từ bài kiểm tra giữa kỳ để điều chỉnh cách làm bài cuối kỳ."
+            "Chuẩn bị sẵn câu hỏi cụ thể trước giờ học hoặc giờ giải đáp.",
+            "Đ mạnh dạn phát biểu hoặc đặt câu hỏi khi chưa rõ một bước lập luận.",
+            "Tận dụng giờ trao đổi với giảng viên để gỡ rối các phần bài tập khó."
         ],
     },
     {
-        "id": "D",
-        "icon": "🏫",
-        "title": "Kiểm tra & Môi trường",
-        "desc": "Đánh giá công bằng, học liệu, không gian",
+        "id": "N7",
+        "icon": "📝",
+        "title": "N7. Kiểm tra, đánh giá và phản hồi kết quả học tập",
+        "desc": "Công bằng, minh bạch, phản hồi kịp thời",
         "qs": [
-            "Hình thức kiểm tra, đánh giá phản ánh đúng mục tiêu và chuẩn đầu ra môn học.",
-            "Tiêu chí chấm điểm công khai, minh bạch và công bằng với sinh viên.",
-            "Điều kiện phòng học, thiết bị và nền tảng học tập trực tuyến đáp ứng tốt nhu cầu học."
+            "Hình thức và nội dung kiểm tra phản ánh đúng chuẩn đầu ra môn học.",
+            "Tiêu chí đánh giá và cho điểm rõ ràng, công bằng, minh bạch.",
+            "Kết quả và nhận xét bài kiểm tra được phản hồi kịp thời để rút kinh nghiệm."
         ],
         "tips": [
-            "Đối chiếu bài ôn tập với chuẩn đầu ra của từng chương trước kỳ thi.",
-            "Khai thác thư viện số và học liệu mở của trường để mở rộng bài tập luyện tập.",
-            "Góp ý xây dựng về cơ sở vật chất hoặc học liệu ngay trong phần phản hồi cuối kỳ."
+            "Phân tích lỗi sai sau mỗi bài kiểm tra để tránh lặp lại ở kỳ sau.",
+            "Đối chiếu bài làm với thang điểm/rubric để hiểu rõ yêu cầu đạt điểm cao.",
+            "Luyện đề hoặc bài tập mẫu có cấu trúc tương tự chuẩn đầu ra."
+        ],
+    },
+    {
+        "id": "N8",
+        "icon": "💻",
+        "title": "N8. Ứng dụng công nghệ và học liệu số",
+        "desc": "LMS, slide, tài liệu số, công cụ hỗ trợ",
+        "qs": [
+            "Học liệu số, slide và tài liệu tham khảo được cung cấp đầy đủ, dễ truy cập.",
+            "Việc sử dụng nền tảng học tập trực tuyến/công cụ số hỗ trợ học tập hiệu quả.",
+            "Các công cụ trực quan giúp minh họa rõ ràng nội dung bài học."
+        ],
+        "tips": [
+            "Tải và sắp xếp slide, tài liệu số theo từng tuần ngay từ đầu kỳ.",
+            "Sử dụng hiệu quả các công cụ mô phỏng, ghi chú số hoặc nền tảng LMS.",
+            "Kiểm tra thông báo trên hệ thống học tập trực tuyến thường xuyên."
+        ],
+    },
+    {
+        "id": "N9",
+        "icon": "🏫",
+        "title": "N9. Môi trường và điều kiện học tập",
+        "desc": "Phòng học, thiết bị, không gian học tập",
+        "qs": [
+            "Không gian phòng học thoáng mát, đủ ánh sáng và thuận tiện học tập.",
+            "Thiết bị trình chiếu, âm thanh và hạ tầng hỗ trợ hoạt động ổn định.",
+            "Môi trường lớp học thân thiện, tôn trọng và thúc đẩy tinh thần học tập."
+        ],
+        "tips": [
+            "Chọn vị trí ngồi phù hợp để quan sát rõ bảng/slide và trao đổi nhóm.",
+            "Báo sớm cho ban cán sự lớp hoặc giảng viên nếu thiết bị lớp gặp sự cố.",
+            "Giữ gìn không gian học tập chung gọn gàng, tập trung."
+        ],
+    },
+    {
+        "id": "N10",
+        "icon": "📈",
+        "title": "N10. Kết quả và hiệu quả học tập",
+        "desc": "Mức độ tiếp thu, kỹ năng hình thành sau môn học",
+        "qs": [
+            "Tôi nắm được kiến thức cốt lõi của học phần sau quá trình học tập.",
+            "Kỹ năng phân tích, làm việc nhóm hoặc thực hành được cải thiện rõ rệt.",
+            "Tự tin hơn khi áp dụng kiến thức môn học vào bài tập hoặc dự án."
+        ],
+        "tips": [
+            "Tự đánh giá lại các mục tiêu cá nhân đặt ra ở đầu học phần.",
+            "Tổng hợp các kỹ năng đã rèn luyện được vào hồ sơ/ghi chú học tập.",
+            "Áp dụng kiến thức môn học vào bài tập lớn hoặc đồ án thực tế."
+        ],
+    },
+    {
+        "id": "N11",
+        "icon": "🤝",
+        "title": "N11. Đạo đức nghề nghiệp và văn hóa giáo dục",
+        "desc": "Tác phong chuẩn mực, tôn trọng người học, công tâm",
+        "qs": [
+            "Giảng viên có tác phong sư phạm chuẩn mực và ứng xử tôn trọng sinh viên.",
+            "Thái độ làm việc tận tâm, khách quan và công tâm trong giảng dạy.",
+            "Lan tỏa văn hóa học tập tích cực, liêm chính và hợp tác."
+        ],
+        "tips": [
+            "Duy trì thái độ tôn trọng, cầu thị và liêm chính trong học tập, kiểm tra.",
+            "Học hỏi cách làm việc khoa học, chuẩn mực từ môi trường học tập.",
+            "Góp phần xây dựng văn hóa trao đổi văn minh trong lớp học."
+        ],
+    },
+    {
+        "id": "N12",
+        "icon": "⭐",
+        "title": "N12. Đánh giá tổng thể và mức độ hài lòng",
+        "desc": "Mức độ hài lòng chung và đề xuất cải thiện",
+        "qs": [
+            "Tôi hài lòng với chất lượng giảng dạy tổng thể của học phần này.",
+            "Học phần đáp ứng kỳ vọng học tập của bản thân.",
+            "Tôi sẵn sàng giới thiệu học phần/phương pháp học tập này cho bạn học."
+        ],
+        "tips": [
+            "Ghi lại 1–2 điểm bạn thấy hiệu quả nhất để duy trì cho các môn tiếp theo.",
+            "Đề xuất góp ý xây dựng cụ thể để cải thiện chất lượng học phần.",
+            "Xây dựng kế hoạch duy trì nhịp học ổn định cho giai đoạn kế tiếp."
         ],
     },
 ]
@@ -110,8 +223,8 @@ st.markdown(
         border-right: 1px solid #eadfcf !important;
     }}
     .block-container {{
-        max-width: 1020px !important;
-        padding-top: 1.6rem !important;
+        max-width: 1080px !important;
+        padding-top: 1.5rem !important;
         padding-bottom: 3rem !important;
     }}
     .hero {{
@@ -119,7 +232,7 @@ st.markdown(
         justify-content: space-between;
         align-items: center;
         gap: 20px;
-        padding: 26px 30px;
+        padding: 24px 28px;
         border-radius: 24px;
         border: 1px solid #cde4ec;
         background: linear-gradient(120deg, {BLUE}, #f3ece0);
@@ -127,7 +240,7 @@ st.markdown(
     }}
     .hero h1 {{
         margin: 0 0 8px 0;
-        font-size: 2.05rem;
+        font-size: 2rem;
         font-weight: 800;
         line-height: 1.2;
         color: {INK};
@@ -182,7 +295,7 @@ st.markdown(
     }}
     .gcs-card h3 {{
         margin: 6px 0 4px 0;
-        font-size: 1.12rem;
+        font-size: 1.08rem;
         font-weight: 800;
         color: {INK};
     }}
@@ -192,7 +305,7 @@ st.markdown(
     }}
     .bar-row {{
         display: grid;
-        grid-template-columns: 190px 1fr 145px;
+        grid-template-columns: 230px 1fr 155px;
         gap: 10px;
         align-items: center;
         margin: 10px 0;
@@ -220,6 +333,14 @@ st.markdown(
         border-radius: 14px;
         background: #fbf7f0;
         border: 1px dashed #d6c7b2;
+    }}
+    .rank-pill {{
+        display: inline-block;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: #ffffff;
     }}
     div.stButton > button {{
         border-radius: 999px !important;
@@ -355,12 +476,106 @@ def render_qr_card(target_url: str, title: str = "📱 Mã QR chia sẻ khảo s
     st.markdown("</div>", unsafe_allow_html=True)
 
 
-def level(v: float):
-    if v >= 4.0:
-        return "Tốt", "#6bbf59"
-    if v >= 3.0:
-        return "Khá / Cần lưu ý", "#e8b04c"
-    return "Cần cải thiện", "#e5684a"
+def rank_criterion(avg: float) -> tuple[str, str]:
+    if avg >= 4.50:
+        return "Xuất sắc", "#16a34a"
+    if avg >= 4.20:
+        return "Tốt", "#0284c7"
+    if avg >= 3.40:
+        return "Khá", "#2563eb"
+    if avg >= 2.60:
+        return "Trung bình", "#d97706"
+    return "Cần cải thiện", "#dc2626"
+
+
+def build_dept_comparison_svg(records: list[dict], surveys_list: list[dict], depts: list[str]) -> str:
+    if not surveys_list or not depts:
+        return "<div class='gcs-muted'>Chưa đủ dữ liệu để so sánh theo khoa/viện.</div>"
+
+    palette = ["#1d4ed8", "#06b6d4", "#1e293b", "#f59e0b", "#10b981"]
+    chart_w, chart_h = 860, 270
+    left_pad, top_pad, bottom_pad = 48, 22, 54
+    plot_w = chart_w - left_pad - 24
+    plot_h = chart_h - top_pad - bottom_pad
+
+    n_grp = len(surveys_list)
+    n_dept = len(depts)
+    grp_w = plot_w / max(n_grp, 1)
+    bar_w = min(14.0, (grp_w * 0.68) / max(n_dept, 1))
+
+    parts = [f'<svg viewBox="0 0 {chart_w} {chart_h}" width="100%">']
+    # Lưới điểm 1..5
+    for val in [1, 2, 3, 4, 5]:
+        y = top_pad + plot_h * (1.0 - (val - 1) / 4.0)
+        parts.append(f'<line x1="{left_pad}" y1="{y:.1f}" x2="{chart_w - 20}" y2="{y:.1f}" stroke="#e5e7eb" stroke-width="1"/>')
+        parts.append(f'<text x="{left_pad - 8}" y="{y + 4:.1f}" font-size="11" text-anchor="end" fill="#64748b">{val}</text>')
+
+    for gi, s in enumerate(surveys_list):
+        grp_start = left_pad + gi * grp_w + (grp_w - n_dept * bar_w) / 2.0
+        for di, d in enumerate(depts):
+            scores = [
+                parse_float_safe(r.get("score"))
+                for r in records
+                if r.get("survey_id") == s["id"]
+                and r.get("dept") == d
+                and parse_float_safe(r.get("score")) is not None
+            ]
+            avg = sum(scores) / len(scores) if scores else 0.0
+            clamped = max(1.0, min(5.0, avg)) if scores else 1.0
+            bh = plot_h * ((clamped - 1.0) / 4.0) if scores else 0.0
+            bx = grp_start + di * bar_w
+            by = top_pad + plot_h - bh
+            col = palette[di % len(palette)]
+            if bh > 0:
+                parts.append(f'<rect x="{bx:.1f}" y="{by:.1f}" width="{bar_w - 1.5:.1f}" height="{bh:.1f}" rx="2" fill="{col}"/>')
+        short_lbl = s["id"]
+        parts.append(
+            f'<text x="{left_pad + (gi + 0.5) * grp_w:.1f}" y="{top_pad + plot_h + 18:.1f}" '
+            f'font-size="11" text-anchor="middle" fill="{INK}" font-weight="600">{esc(short_lbl)}</text>'
+        )
+
+    # Chú giải khoa/viện
+    leg_x = left_pad + 10
+    leg_y = chart_h - 10
+    for di, d in enumerate(depts):
+        col = palette[di % len(palette)]
+        parts.append(f'<rect x="{leg_x:.1f}" y="{leg_y - 9:.1f}" width="10" height="10" rx="2" fill="{col}"/>')
+        parts.append(f'<text x="{leg_x + 14:.1f}" y="{leg_y:.1f}" font-size="11" fill="{INK}">{esc(d)}</text>')
+        leg_x += 78
+
+    parts.append("</svg>")
+    return "".join(parts)
+
+
+def build_likert_svg(records: list[dict]) -> str:
+    counts = {1: 0, 2: 0, 3: 0, 4: 0, 5: 0}
+    total = 0
+    for r in records:
+        for ans in r.get("answers", []):
+            val = parse_float_safe(ans)
+            if val is not None and int(round(val)) in counts:
+                counts[int(round(val))] += 1
+                total += 1
+
+    w, h = 430, 220
+    left_pad, top_pad = 36, 16
+    row_h = 36
+    max_bar_w = w - left_pad - 75
+
+    parts = [f'<svg viewBox="0 0 {w} {h}" width="100%">']
+    for idx, k in enumerate([1, 2, 3, 4, 5]):
+        pct_val = (counts[k] / total * 100.0) if total > 0 else 0.0
+        bar_len = max_bar_w * min(100.0, pct_val) / 60.0
+        y = top_pad + idx * row_h
+        parts.append(f'<text x="16" y="{y + 16}" font-size="12" font-weight="700" fill="{INK}">{k}</text>')
+        parts.append(f'<rect x="{left_pad}" y="{y + 4}" width="{max_bar_w:.1f}" height="18" rx="4" fill="#f1f5f9"/>')
+        if bar_len > 0:
+            parts.append(f'<rect x="{left_pad}" y="{y + 4}" width="{bar_len:.1f}" height="18" rx="4" fill="#06b6d4"/>')
+        parts.append(
+            f'<text x="{left_pad + max_bar_w + 8:.1f}" y="{y + 17}" font-size="11" fill="{INK}">{pct_val:.1f}% ({counts[k]})</text>'
+        )
+    parts.append("</svg>")
+    return "".join(parts)
 
 
 def build_radar_svg(done_map: dict, surveys_list: list[dict]) -> str:
@@ -386,10 +601,10 @@ def build_radar_svg(done_map: dict, surveys_list: list[dict]) -> str:
     for i, s in enumerate(surveys_list):
         x, y = pt(i, 5.95)
         labels.append(
-            f'<text x="{x:.1f}" y="{y:.1f}" font-size="8.5" text-anchor="middle" fill="{INK}">{esc(s["title"])}</text>'
+            f'<text x="{x:.1f}" y="{y:.1f}" font-size="8" text-anchor="middle" fill="{INK}">{esc(s["id"])}</text>'
         )
     return (
-        f'<svg viewBox="-38 0 296 225" width="100%">'
+        f'<svg viewBox="-35 0 290 225" width="100%">'
         f'{"".join(rings)}'
         f'<polygon points="{poly_pts}" fill="rgba(244,124,90,.3)" stroke="{ACCENT}" stroke-width="2"/>'
         f'{"".join(labels)}'
@@ -415,7 +630,7 @@ def build_markdown_report(done_map: dict, surveys_list: list[dict]) -> str:
 def records_to_csv(records: list[dict]) -> str:
     buf = io.StringIO()
     writer = csv.writer(buf)
-    writer.writerow(["ID", "Thời gian (UTC)", "Chế độ", "Người làm", "Năm học", "Mã khảo sát", "Tên khảo sát", "Điểm TB", "Chi tiết câu trả lời"])
+    writer.writerow(["ID", "Thời gian (UTC)", "Chế độ", "Người làm", "Khoa/Viện", "Năm học", "Mã tiêu chí", "Tên tiêu chí", "Điểm TB", "Chi tiết câu trả lời"])
     for rec in records:
         writer.writerow(
             [
@@ -423,6 +638,7 @@ def records_to_csv(records: list[dict]) -> str:
                 rec.get("time", ""),
                 "Ẩn danh" if rec.get("anonymous", True) else "Có danh xưng",
                 rec.get("display_name", "Ẩn danh"),
+                rec.get("dept", ""),
                 rec.get("year", ""),
                 rec.get("survey_id", ""),
                 rec.get("survey_title", ""),
@@ -439,11 +655,13 @@ if "surveys" not in st.session_state:
 if "records" not in st.session_state:
     st.session_state.records = load_local_records()
 if "role" not in st.session_state:
-    st.session_state.role = "student"  # "student" | "admin"
+    st.session_state.role = "student"
 if "student_anon" not in st.session_state:
     st.session_state.student_anon = True
 if "student_alias" not in st.session_state:
     st.session_state.student_alias = "Ẩn danh"
+if "student_dept" not in st.session_state:
+    st.session_state.student_dept = DEPARTMENTS[0]
 if "student_year" not in st.session_state:
     st.session_state.student_year = "Năm 1"
 if "ans" not in st.session_state:
@@ -453,7 +671,7 @@ if "done" not in st.session_state:
 if "cur" not in st.session_state:
     st.session_state.cur = None
 if "admin_step" not in st.session_state:
-    st.session_state.admin_step = 1  # 1: chờ lớp 1, 2: chờ lớp 2, 3: đã đăng nhập 2 lớp
+    st.session_state.admin_step = 1
 if "admin_pass1_ok" not in st.session_state:
     st.session_state.admin_pass1_ok = False
 
@@ -484,6 +702,11 @@ with st.sidebar:
             st.session_state.student_alias = st.text_input(
                 "Biệt danh (không bắt buộc)", value=st.session_state.student_alias
             ).strip() or "Ẩn danh"
+        st.session_state.student_dept = st.selectbox(
+            "N1. Khoa / Viện / Đơn vị",
+            DEPARTMENTS,
+            index=DEPARTMENTS.index(st.session_state.student_dept) if st.session_state.student_dept in DEPARTMENTS else 0,
+        )
         st.session_state.student_year = st.selectbox(
             "Khóa / Năm học",
             ["Năm 1", "Năm 2", "Năm 3", "Năm 4", "Năm 5+"],
@@ -501,7 +724,7 @@ with st.sidebar:
             st.caption(f"Tiến độ xác thực: Lớp {st.session_state.admin_step}/2")
 
 
-# ===== PHẦN 6: LUỒNG NHÀ QUẢN LÝ (ĐĂNG NHẬP 2 LỚP + TẠO/XÓA KHẢO SÁT + QUẢN LÝ DỮ LIỆU) =====
+# ===== PHẦN 6: LUỒNG NHÀ QUẢN LÝ =====
 if st.session_state.role == "admin":
     pass1_expected, pass2_expected = get_admin_credentials()
     if pass1_expected == DEFAULT_PASS_1:
@@ -546,60 +769,123 @@ if st.session_state.role == "admin":
 
     st.markdown("</div>", unsafe_allow_html=True)
 
-    tab_create_del, tab_data = st.tabs(["📝 Tạo & Xóa khảo sát", "📊 Quản lý dữ liệu sinh viên"])
-    # --- TAB 1: TẠO / XÓA KHẢO SÁT ---
+    tab_dash, tab_create_del, tab_data = st.tabs(
+        ["📊 Dashboard đánh giá", "📝 Tạo & Xóa khảo sát", "🗂️ Quản lý dữ liệu sinh viên"]
+    )
+
+    records = st.session_state.records
+
+    # --- TAB 1: DASHBOARD ĐÁNH GIÁ THEO MẪU ---
+    with tab_dash:
+        st.markdown(
+            '<div class="gcs-card"><h3>📊 So sánh kết quả giữa các khoa / viện (N2 – N12)</h3>'
+            '<div class="gcs-muted">Điểm trung bình từng nhóm tiêu chí theo đơn vị đào tạo (thang điểm 1 – 5)</div>'
+            f'{build_dept_comparison_svg(records, st.session_state.surveys, DEPARTMENTS)}</div>',
+            unsafe_allow_html=True,
+        )
+
+        c_likert, c_rank = st.columns([1, 1.45])
+        with c_likert:
+            st.markdown(
+                '<div class="gcs-card"><h3>📶 Phân bố lựa chọn theo mức Likert</h3>'
+                '<div class="gcs-muted">Tỷ lệ % trên tổng số câu trả lời có điểm (1 – 5)</div>'
+                f'{build_likert_svg(records)}</div>',
+                unsafe_allow_html=True,
+            )
+
+        with c_rank:
+            rows_html = []
+            for s in st.session_state.surveys:
+                scores = [
+                    parse_float_safe(r.get("score"))
+                    for r in records
+                    if r.get("survey_id") == s["id"] and parse_float_safe(r.get("score")) is not None
+                ]
+                if scores:
+                    avg = sum(scores) / len(scores)
+                    lbl, col = rank_criterion(avg)
+                    avg_str = f"{avg:.2f}".replace(".", ",")
+                else:
+                    lbl, col = "Chưa có dữ liệu", "#94a3b8"
+                    avg_str = "0,00"
+                rows_html.append(
+                    f"<tr>"
+                    f"<td style='padding:7px 6px;border-bottom:1px solid #f1f5f9;'>{esc(s['title'])}</td>"
+                    f"<td style='padding:7px 6px;border-bottom:1px solid #f1f5f9;text-align:right;font-weight:700;'>{avg_str}</td>"
+                    f"<td style='padding:7px 6px;border-bottom:1px solid #f1f5f9;text-align:right;'>"
+                    f"<span class='rank-pill' style='background:{col};'>{esc(lbl)}</span></td>"
+                    f"</tr>"
+                )
+            table_html = (
+                "<table style='width:100%;border-collapse:collapse;font-size:0.9rem;'>"
+                "<thead><tr style='color:#64748b;border-bottom:1px solid #e2e8f0;'>"
+                "<th style='text-align:left;padding:6px;'>Nhóm tiêu chí</th>"
+                "<th style='text-align:right;padding:6px;'>Điểm TB</th>"
+                "<th style='text-align:right;padding:6px;'>Xếp loại</th>"
+                "</tr></thead>"
+                f"<tbody>{''.join(rows_html)}</tbody></table>"
+            )
+            st.markdown(
+                '<div class="gcs-card"><h3>🏅 Xếp loại mức độ đạt được của các tiêu chí</h3>'
+                '<div class="gcs-muted">Quy ước phân loại tham khảo thang điểm 1,00 – 5,00</div>'
+                f"{table_html}</div>",
+                unsafe_allow_html=True,
+            )
+
+    # --- TAB 2: TẠO / XÓA KHẢO SÁT ---
     with tab_create_del:
-        st.markdown('<div class="gcs-card"><h3>➕ Tạo nhóm khảo sát mới</h3>', unsafe_allow_html=True)
+        st.markdown('<div class="gcs-card"><h3>➕ Tạo nhóm tiêu chí khảo sát mới</h3>', unsafe_allow_html=True)
         with st.form("create_survey_form", clear_on_submit=True):
             c_id, c_icon, c_title = st.columns([1, 1, 3])
-            new_id = c_id.text_input("Mã nhóm (VD: E)", max_chars=6).strip().upper()
+            new_id = c_id.text_input("Mã tiêu chí (VD: N13)", max_chars=8).strip().upper()
             new_icon = c_icon.text_input("Biểu tượng", value="📌", max_chars=4).strip() or "📌"
-            new_title = c_title.text_input("Tên nhóm khảo sát").strip()
+            new_title = c_title.text_input("Tên nhóm tiêu chí").strip()
             new_desc = st.text_input("Mô tả ngắn").strip()
             new_qs_raw = st.text_area(
                 "Danh sách câu hỏi (mỗi dòng 1 câu, thang điểm 1–5)",
-                height=110,
+                height=100,
                 placeholder="Câu hỏi 1...\nCâu hỏi 2...",
             )
             new_tips_raw = st.text_area(
                 "Danh sách gợi ý cải thiện học tập cho sinh viên (mỗi dòng 1 gợi ý)",
-                height=100,
+                height=90,
                 placeholder="Gợi ý 1...\nGợi ý 2...",
             )
-            submitted_new = st.form_submit_button("Tạo khảo sát")
+            submitted_new = st.form_submit_button("Tạo tiêu chí khảo sát")
             if submitted_new:
                 qs_list = [line.strip() for line in new_qs_raw.splitlines() if line.strip()]
                 tips_list = [line.strip() for line in new_tips_raw.splitlines() if line.strip()]
                 existing_ids = {x["id"] for x in st.session_state.surveys}
                 if not new_id or not new_title or not qs_list:
-                    st.error("Vui lòng nhập đầy đủ Mã nhóm, Tên khảo sát và ít nhất 1 câu hỏi.")
+                    st.error("Vui lòng nhập đầy đủ Mã tiêu chí, Tên nhóm tiêu chí và ít nhất 1 câu hỏi.")
                 elif new_id in existing_ids:
-                    st.error(f"Mã nhóm '{new_id}' đã tồn tại. Hãy chọn mã khác.")
+                    st.error(f"Mã tiêu chí '{new_id}' đã tồn tại. Hãy chọn mã khác.")
                 else:
+                    full_title = new_title if new_title.startswith(f"{new_id}.") else f"{new_id}. {new_title}"
                     new_survey = {
                         "id": new_id,
                         "icon": new_icon,
-                        "title": new_title,
+                        "title": full_title,
                         "desc": new_desc or "Nhóm tiêu chí khảo sát mới",
                         "qs": qs_list,
                         "tips": tips_list or ["Chủ động ôn tập và trao đổi với giảng viên để cải thiện."],
                     }
                     st.session_state.surveys.append(new_survey)
                     save_surveys(st.session_state.surveys)
-                    st.success(f"Đã tạo khảo sát [{new_id}] {new_title}.")
+                    st.success(f"Đã tạo nhóm tiêu chí {full_title}.")
                     st.rerun()
         st.markdown("</div>", unsafe_allow_html=True)
 
-        st.markdown('<div class="gcs-card"><h3>🗑️ Danh sách khảo sát hiện có & Xóa khảo sát</h3>', unsafe_allow_html=True)
+        st.markdown('<div class="gcs-card"><h3>🗑️ Danh sách tiêu chí hiện có & Xóa tiêu chí</h3>', unsafe_allow_html=True)
         current_surveys = st.session_state.surveys
         for item in current_surveys:
             col_info, col_act = st.columns([4, 1])
             with col_info:
-                st.write(f"**[{item['id']}] {item['icon']} {item['title']}** — {len(item['qs'])} câu hỏi · {len(item['tips'])} gợi ý")
+                st.write(f"**{item['icon']} {item['title']}** — {len(item['qs'])} câu hỏi · {len(item['tips'])} gợi ý")
                 st.caption(item["desc"])
             with col_act:
                 if len(current_surveys) <= 1:
-                    st.caption("Giữ tối thiểu 1 khảo sát")
+                    st.caption("Giữ tối thiểu 1 tiêu chí")
                 else:
                     if st.button("Xóa", key=f"del_survey_{item['id']}"):
                         st.session_state.surveys = [x for x in current_surveys if x["id"] != item["id"]]
@@ -607,40 +893,18 @@ if st.session_state.role == "admin":
                         st.session_state.done.pop(item["id"], None)
                         if st.session_state.cur == item["id"]:
                             st.session_state.cur = None
-                        st.toast(f"Đã xóa khảo sát [{item['id']}].", icon="🗑️")
+                        st.toast(f"Đã xóa tiêu chí {item['id']}.", icon="🗑️")
                         st.rerun()
             st.divider()
         st.markdown("</div>", unsafe_allow_html=True)
 
-    # --- TAB 2: QUẢN LÝ DỮ LIỆU SINH VIÊN ---
+    # --- TAB 3: QUẢN LÝ DỮ LIỆU SINH VIÊN ---
     with tab_data:
-        records = st.session_state.records
-        st.markdown('<div class="gcs-card"><h3>📈 Tổng hợp điểm theo nhóm khảo sát</h3>', unsafe_allow_html=True)
+        st.markdown('<div class="gcs-card"><h3>🗂️ Quản lý dữ liệu sinh viên đã khảo sát</h3>', unsafe_allow_html=True)
         st.write(f"Tổng số lượt khảo sát đã ghi nhận: **{len(records)}**")
 
-        for s in st.session_state.surveys:
-            matched_scores = [
-                parse_float_safe(r.get("score"))
-                for r in records
-                if r.get("survey_id") == s["id"] and parse_float_safe(r.get("score")) is not None
-            ]
-            avg = sum(matched_scores) / len(matched_scores) if matched_scores else 0.0
-            lbl, col = level(avg) if matched_scores else ("Chưa có dữ liệu", "#94a3b8")
-            st.markdown(
-                f"""
-                <div class="bar-row">
-                    <span><b>{esc(s['title'])}</b> ({len(matched_scores)})</span>
-                    <div class="bar-track"><div class="bar-fill" style="width:{avg*20:.1f}%;background:{col};"></div></div>
-                    <b>{avg:.2f}/5 · {esc(lbl)}</b>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
-        st.markdown("</div>", unsafe_allow_html=True)
-
-        st.markdown('<div class="gcs-card"><h3>🗂️ Quản lý từng lượt khảo sát của sinh viên</h3>', unsafe_allow_html=True)
         filter_options = ["Tất cả"] + [f"{s['id']} - {s['title']}" for s in st.session_state.surveys]
-        selected_filter = st.selectbox("Lọc theo nhóm khảo sát", filter_options)
+        selected_filter = st.selectbox("Lọc theo nhóm tiêu chí", filter_options)
         if selected_filter == "Tất cả":
             filtered_records = list(reversed(records))
         else:
@@ -671,8 +935,9 @@ if st.session_state.role == "admin":
                 with c_txt:
                     mode_lbl = "Ẩn danh" if rec.get("anonymous", True) else esc(rec.get("display_name", "Ẩn danh"))
                     st.write(
-                        f"**[{esc(rec.get('survey_id'))}] {esc(rec.get('survey_title'))}** · "
-                        f"Điểm: **{rec.get('score')}/5** · Chế độ: **{mode_lbl}** · {esc(rec.get('year', ''))}"
+                        f"**{esc(rec.get('survey_title'))}** · "
+                        f"Điểm: **{rec.get('score')}/5** · Khoa/Viện: **{esc(rec.get('dept', ''))}** · "
+                        f"Chế độ: **{mode_lbl}** · {esc(rec.get('year', ''))}"
                     )
                     st.caption(
                         f"Thời gian: {rec.get('time', '')} · Điểm từng câu: {', '.join(str(x) for x in rec.get('answers', []))}"
@@ -689,7 +954,7 @@ if st.session_state.role == "admin":
     st.stop()
 
 
-# ===== PHẦN 7: LUỒNG SINH VIÊN (KHẢO SÁT ẨN DANH & GỢI Ý HỌC TẬP) =====
+# ===== PHẦN 7: LUỒNG SINH VIÊN =====
 done = st.session_state.done
 completed_count = len(done)
 pct = (completed_count / len(surveys)) * 100 if surveys else 0.0
@@ -700,20 +965,19 @@ st.markdown(
     <div class="hero">
         <div>
             <h1>{HERO_TITLE}</h1>
-            <p>Chế độ: <b>{esc(display_student)}</b> ({esc(st.session_state.student_year)}). {esc(HERO_DESC)}</p>
+            <p>Chế độ: <b>{esc(display_student)}</b> · Khoa/Viện: <b>{esc(st.session_state.student_dept)}</b> ({esc(st.session_state.student_year)}). {esc(HERO_DESC)}</p>
             <span class="badge">Khảo sát ẩn danh</span>
+            <span class="badge">12 nhóm tiêu chí N1–N12</span>
             <span class="badge">Gợi ý học tập cá nhân hóa</span>
-            <span class="badge">Không yêu cầu tài khoản</span>
         </div>
         <div class="dots">○ ○ ○ <i>●</i> ○</div>
     </div>
     <div class="prog-wrap"><div class="prog-fill" style="width:{pct:.0f}%"></div></div>
-    <div class="gcs-muted">Đã hoàn thành {completed_count}/{len(surveys)} nhóm khảo sát</div>
+    <div class="gcs-muted">Đã hoàn thành {completed_count}/{len(surveys)} nhóm tiêu chí đánh giá</div>
     """,
     unsafe_allow_html=True,
 )
 
-# Form làm khảo sát đang mở
 if st.session_state.cur and st.session_state.cur in valid_ids:
     s_cur = next(x for x in surveys if x["id"] == st.session_state.cur)
     st.markdown(
@@ -749,6 +1013,7 @@ if st.session_state.cur and st.session_state.cur in valid_ids:
                 "time": now_utc.isoformat(),
                 "anonymous": bool(st.session_state.student_anon),
                 "display_name": "Ẩn danh" if st.session_state.student_anon else display_student,
+                "dept": st.session_state.student_dept,
                 "year": st.session_state.student_year,
                 "survey_id": s_cur["id"],
                 "survey_title": s_cur["title"],
@@ -763,6 +1028,7 @@ if st.session_state.cur and st.session_state.cur in valid_ids:
                     "time": rec_item["time"],
                     "name": rec_item["display_name"],
                     "anonymous": rec_item["anonymous"],
+                    "dept": rec_item["dept"],
                     "year": rec_item["year"],
                     "survey": s_cur["id"],
                     "answers": chosen,
@@ -779,8 +1045,7 @@ if st.session_state.cur and st.session_state.cur in valid_ids:
             st.session_state.cur = None
             st.rerun()
 
-# Danh sách các nhóm khảo sát
-st.markdown("### Các nhóm tiêu chí khảo sát")
+st.markdown("### Các nhóm tiêu chí khảo sát (N2 – N12)")
 cols = st.columns(4)
 for idx, s in enumerate(surveys):
     with cols[idx % 4]:
@@ -792,7 +1057,7 @@ for idx, s in enumerate(surveys):
         st.markdown(
             f"""
             <div class="gcs-card">
-                <div style="font-size:1.8rem;">{esc(s['icon'])}</div>
+                <div style="font-size:1.6rem;">{esc(s['icon'])}</div>
                 <h3>{esc(s['title'])}</h3>
                 <div class="gcs-muted">{esc(s['desc'])}</div>
                 {score_txt}
@@ -805,11 +1070,10 @@ for idx, s in enumerate(surveys):
             st.session_state.cur = s["id"]
             st.rerun()
 
-# Kết quả & Gợi ý học tập dựa trên khảo sát đã làm
 st.markdown("### Kết quả khảo sát & Gợi ý học tập của bạn")
 if not done:
     st.markdown(
-        '<div class="gcs-card"><p>Hãy hoàn thành ít nhất 1 nhóm khảo sát phía trên để xem điểm đánh giá và nhận gợi ý cải thiện học tập phù hợp.</p></div>',
+        '<div class="gcs-card"><p>Hãy hoàn thành ít nhất 1 nhóm tiêu chí phía trên để xem điểm đánh giá và nhận gợi ý cải thiện học tập phù hợp.</p></div>',
         unsafe_allow_html=True,
     )
 else:
@@ -819,14 +1083,14 @@ else:
     for s in surveys:
         if s["id"] in done:
             v = done[s["id"]]
-            lbl, col = level(v)
+            lbl, col = rank_criterion(v)
             bars_html.append(
                 f'<div class="bar-row"><span>{esc(s["title"])}</span>'
                 f'<div class="bar-track"><div class="bar-fill" style="width:{v*20:.0f}%;background:{col};"></div></div>'
                 f'<b>{v}/5 · {esc(lbl)}</b></div>'
             )
     tips_li = "".join(f"<li>{esc(t)}</li>" for t in lowest_survey["tips"])
-    c_left, c_right = st.columns([1, 1.45])
+    c_left, c_right = st.columns([1, 1.55])
     with c_left:
         st.markdown(f'<div class="gcs-card">{build_radar_svg(done, surveys)}</div>', unsafe_allow_html=True)
     with c_right:
