@@ -9,11 +9,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 import streamlit as st
 
-# ===== PHẦN 1: CẤU HÌNH CHUNG =====
+# ===== PHẦN 1: CẤU HÌNH HỆ THỐNG =====
+UNIT_NAME = "ĐẠI HỌC BÁCH KHOA HÀ NỘI"
 APP_NAME = "Khảo sát chất lượng giảng dạy"
+SUB_TAG = "UNIVERSITY TEACHING QUALITY ASSESSMENT SYSTEM"
 APP_URL = "https://khao-sat-chat-luong-giang-day-tamdo.streamlit.app"
-HERO_TITLE = "Khảo sát chất lượng<br>giảng dạy"
-HERO_DESC = "Làm khảo sát ẩn danh, xem điểm đánh giá và nhận gợi ý cải thiện học tập phù hợp."
 SHEET_URL = "https://script.google.com/macros/s/AKfycbwbZF_WRJ_dRaRpAKyoCaGukqvxynzsK13xvJBpMNot1CAtkMFQjxKWyidQS-9JOa1bXg/exec"
 
 SURVEYS_FILE = Path("surveys_data.json")
@@ -24,13 +24,19 @@ DEFAULT_PASS_2 = "CHANGE_PASS_2_IN_SECRETS"
 
 DEPARTMENTS = ["SEEE", "SEM", "SME", "SOICT"]
 
-BG, BLUE, ACCENT, INK = "#F6EFE4", "#DCEFF6", "#F47C5A", "#1F354D"
+# Bảng màu xanh navy theo giao diện mẫu
+BG = "#EEF3F9"
+NAVY_DARK = "#0F2744"
+NAVY_MED = "#1E467A"
+BLUE_ACCENT = "#2563EB"
+CYAN_ACCENT = "#06B6D4"
+INK = "#0F2744"
 
 DEFAULT_SURVEYS = [
     {
         "id": "N2",
         "icon": "📋",
-        "title": "N2. Công tác chuẩn bị và tổ chức giảng dạy",
+        "title": "2. Công tác chuẩn bị và tổ chức giảng dạy",
         "desc": "Đề cương, kế hoạch giảng dạy, đúng giờ, phân bổ thời lượng",
         "qs": [
             "Đề cương chi tiết và kế hoạch giảng dạy được công bố rõ ràng, đúng tiến độ.",
@@ -38,7 +44,7 @@ DEFAULT_SURVEYS = [
             "Giảng viên lên lớp đúng giờ và duy trì nề nếp học tập hiệu quả."
         ],
         "tips": [
-            "Xem trước đề cương và mục tiêu buổi học trước khi lên lớp.",
+            "Xem trước đề cương và mục tiêu buổi học 15 phút trước khi lên lớp.",
             "Lập bảng mốc thời gian ôn tập và nộp bài theo từng tuần.",
             "Chủ động trao đổi sớm nếu gặp vướng mắc về tiến độ hoặc tài liệu."
         ],
@@ -46,7 +52,7 @@ DEFAULT_SURVEYS = [
     {
         "id": "N3",
         "icon": "📚",
-        "title": "N3. Nội dung và chất lượng kiến thức giảng dạy",
+        "title": "3. Nội dung và chất lượng kiến thức",
         "desc": "Tính cập nhật, logic, bám sát chuẩn đầu ra",
         "qs": [
             "Nội dung bài giảng có cấu trúc logic, rõ ràng và dễ hệ thống hóa.",
@@ -62,7 +68,7 @@ DEFAULT_SURVEYS = [
     {
         "id": "N4",
         "icon": "🎯",
-        "title": "N4. Phương pháp và kỹ năng sư phạm",
+        "title": "4. Phương pháp và kỹ năng sư phạm",
         "desc": "Cách truyền đạt, dẫn dắt, khơi gợi tư duy",
         "qs": [
             "Phương pháp giảng dạy linh hoạt, thu hút và dễ tiếp thu.",
@@ -78,7 +84,7 @@ DEFAULT_SURVEYS = [
     {
         "id": "N5",
         "icon": "🧠",
-        "title": "N5. Năng lực chuyên môn và khả năng truyền đạt",
+        "title": "5. Năng lực chuyên môn và truyền đạt",
         "desc": "Am hiểu chuyên môn sâu, diễn đạt mạch lạc",
         "qs": [
             "Giảng viên thể hiện nền tảng chuyên môn vững vàng và cập nhật.",
@@ -94,7 +100,7 @@ DEFAULT_SURVEYS = [
     {
         "id": "N6",
         "icon": "💬",
-        "title": "N6. Tương tác và hỗ trợ người học",
+        "title": "6. Tương tác và hỗ trợ người học",
         "desc": "Lắng nghe, giải đáp thắc mắc, hỗ trợ học tập",
         "qs": [
             "Giảng viên cởi mở, lắng nghe và giải đáp rõ ràng câu hỏi của sinh viên.",
@@ -103,14 +109,14 @@ DEFAULT_SURVEYS = [
         ],
         "tips": [
             "Chuẩn bị sẵn câu hỏi cụ thể trước giờ học hoặc giờ giải đáp.",
-            "Đ mạnh dạn phát biểu hoặc đặt câu hỏi khi chưa rõ một bước lập luận.",
+            "Mạnh dạn phát biểu hoặc đặt câu hỏi khi chưa rõ một bước lập luận.",
             "Tận dụng giờ trao đổi với giảng viên để gỡ rối các phần bài tập khó."
         ],
     },
     {
         "id": "N7",
         "icon": "📝",
-        "title": "N7. Kiểm tra, đánh giá và phản hồi kết quả học tập",
+        "title": "7. Kiểm tra, đánh giá và phản hồi",
         "desc": "Công bằng, minh bạch, phản hồi kịp thời",
         "qs": [
             "Hình thức và nội dung kiểm tra phản ánh đúng chuẩn đầu ra môn học.",
@@ -126,7 +132,7 @@ DEFAULT_SURVEYS = [
     {
         "id": "N8",
         "icon": "💻",
-        "title": "N8. Ứng dụng công nghệ và học liệu số",
+        "title": "8. Ứng dụng công nghệ và học liệu số",
         "desc": "LMS, slide, tài liệu số, công cụ hỗ trợ",
         "qs": [
             "Học liệu số, slide và tài liệu tham khảo được cung cấp đầy đủ, dễ truy cập.",
@@ -142,7 +148,7 @@ DEFAULT_SURVEYS = [
     {
         "id": "N9",
         "icon": "🏫",
-        "title": "N9. Môi trường và điều kiện học tập",
+        "title": "9. Môi trường và điều kiện học tập",
         "desc": "Phòng học, thiết bị, không gian học tập",
         "qs": [
             "Không gian phòng học thoáng mát, đủ ánh sáng và thuận tiện học tập.",
@@ -158,7 +164,7 @@ DEFAULT_SURVEYS = [
     {
         "id": "N10",
         "icon": "📈",
-        "title": "N10. Kết quả và hiệu quả học tập",
+        "title": "10. Kết quả và hiệu quả học tập",
         "desc": "Mức độ tiếp thu, kỹ năng hình thành sau môn học",
         "qs": [
             "Tôi nắm được kiến thức cốt lõi của học phần sau quá trình học tập.",
@@ -174,7 +180,7 @@ DEFAULT_SURVEYS = [
     {
         "id": "N11",
         "icon": "🤝",
-        "title": "N11. Đạo đức nghề nghiệp và văn hóa giáo dục",
+        "title": "11. Đạo đức nghề nghiệp và văn hóa giáo dục",
         "desc": "Tác phong chuẩn mực, tôn trọng người học, công tâm",
         "qs": [
             "Giảng viên có tác phong sư phạm chuẩn mực và ứng xử tôn trọng sinh viên.",
@@ -190,7 +196,7 @@ DEFAULT_SURVEYS = [
     {
         "id": "N12",
         "icon": "⭐",
-        "title": "N12. Đánh giá tổng thể và mức độ hài lòng",
+        "title": "12. Đánh giá tổng thể và mức độ hài lòng",
         "desc": "Mức độ hài lòng chung và đề xuất cải thiện",
         "qs": [
             "Tôi hài lòng với chất lượng giảng dạy tổng thể của học phần này.",
@@ -205,103 +211,176 @@ DEFAULT_SURVEYS = [
     },
 ]
 
-# ===== PHẦN 2: CẤU HÌNH TRANG & CSS =====
+# ===== PHẦN 2: CẤU HÌNH TRANG & CSS XANH NAVY =====
 st.set_page_config(page_title=APP_NAME, page_icon="🎓", layout="wide")
 
 st.markdown(
     f"""
     <style>
-    @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
 
     html, body, [class*="css"], .stApp {{
         font-family: 'Be Vietnam Pro', system-ui, sans-serif !important;
         background-color: {BG} !important;
         color: {INK} !important;
     }}
+    /* Thanh điều hướng trái xanh navy đậm */
     section[data-testid="stSidebar"] {{
-        background-color: #fbf7f0 !important;
-        border-right: 1px solid #eadfcf !important;
+        background-color: {NAVY_DARK} !important;
+        border-right: 1px solid #1E3A5F !important;
     }}
+    section[data-testid="stSidebar"] h1,
+    section[data-testid="stSidebar"] h2,
+    section[data-testid="stSidebar"] h3,
+    section[data-testid="stSidebar"] p,
+    section[data-testid="stSidebar"] label,
+    section[data-testid="stSidebar"] span,
+    section[data-testid="stSidebar"] div[data-testid="stMarkdownContainer"] {{
+        color: #F8FAFC !important;
+    }}
+    /* Sửa lỗi nút trắng trên sidebar: nền xanh nhạt/trắng nhưng chữ xanh navy đậm rõ nét */
+    section[data-testid="stSidebar"] div.stButton > button {{
+        background-color: #FFFFFF !important;
+        color: {NAVY_DARK} !important;
+        border: 1px solid #CBD5E1 !important;
+        border-radius: 10px !important;
+        font-weight: 700 !important;
+        padding: 0.5rem 0.9rem !important;
+    }}
+    section[data-testid="stSidebar"] div.stButton > button p,
+    section[data-testid="stSidebar"] div.stButton > button span {{
+        color: {NAVY_DARK} !important;
+    }}
+    section[data-testid="stSidebar"] div.stButton > button:hover {{
+        background-color: #E0F2FE !important;
+        color: {NAVY_DARK} !important;
+    }}
+    /* Ô nhập liệu trong sidebar giữ chữ tối trên nền trắng */
+    section[data-testid="stSidebar"] input,
+    section[data-testid="stSidebar"] select,
+    section[data-testid="stSidebar"] div[data-baseweb="select"] * {{
+        color: {NAVY_DARK} !important;
+    }}
+
     .block-container {{
-        max-width: 1080px !important;
+        max-width: 1120px !important;
         padding-top: 1.5rem !important;
         padding-bottom: 3rem !important;
     }}
-    .hero {{
+    /* Banner chính xanh navy đậm */
+    .navy-hero {{
+        background: linear-gradient(135deg, {NAVY_DARK} 0%, #173763 100%);
+        color: #FFFFFF;
+        border-radius: 20px;
+        padding: 32px 34px;
+        box-shadow: 0 10px 26px rgba(15, 39, 68, 0.16);
+        margin-bottom: 14px;
+    }}
+    .navy-hero .eyebrow {{
+        font-size: 0.78rem;
+        letter-spacing: 1.6px;
+        text-transform: uppercase;
+        color: #93C5FD;
+        font-weight: 700;
+        margin-bottom: 10px;
+    }}
+    .navy-hero h1 {{
+        margin: 0 0 14px 0;
+        font-size: 2.2rem;
+        font-weight: 800;
+        line-height: 1.2;
+        color: #FFFFFF;
+    }}
+    .navy-hero .lead {{
+        font-size: 1.02rem;
+        font-weight: 600;
+        color: #E2E8F0;
+        margin: 0 0 10px 0;
+        line-height: 1.55;
+    }}
+    .navy-hero .sub {{
+        font-size: 0.9rem;
+        color: #CBD5E1;
+        margin: 0 0 24px 0;
+        line-height: 1.55;
+    }}
+    .hero-stats {{
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        padding-top: 16px;
+        border-top: 1px solid rgba(255, 255, 255, 0.15);
+    }}
+    .hero-stat-num {{
+        font-size: 1.75rem;
+        font-weight: 800;
+        color: #FFFFFF;
+        line-height: 1.1;
+    }}
+    .hero-stat-lbl {{
+        font-size: 0.82rem;
+        color: #93C5FD;
+        margin-top: 4px;
+    }}
+    /* Thẻ tiêu đề cột phải màu xanh navy */
+    .navy-panel-hdr {{
+        background: {NAVY_DARK};
+        color: #FFFFFF;
+        border-radius: 16px;
+        padding: 20px 24px;
+        font-size: 1.25rem;
+        font-weight: 800;
+        margin-bottom: 10px;
+        box-shadow: 0 6px 18px rgba(15, 39, 68, 0.12);
+    }}
+    .criteria-list-card {{
+        background: #FFFFFF;
+        border: 1px solid #DCE6F2;
+        border-radius: 16px;
+        padding: 14px 18px;
+        box-shadow: 0 2px 10px rgba(15, 39, 68, 0.04);
+    }}
+    .criteria-row {{
+        padding: 8px 6px;
+        border-bottom: 1px solid #F1F5F9;
+        font-size: 0.92rem;
+        color: #1E293B;
         display: flex;
         justify-content: space-between;
         align-items: center;
-        gap: 20px;
-        padding: 24px 28px;
-        border-radius: 24px;
-        border: 1px solid #cde4ec;
-        background: linear-gradient(120deg, {BLUE}, #f3ece0);
-        margin-bottom: 14px;
     }}
-    .hero h1 {{
-        margin: 0 0 8px 0;
-        font-size: 2rem;
-        font-weight: 800;
-        line-height: 1.2;
-        color: {INK};
-    }}
-    .hero p {{
-        margin: 0 0 12px 0;
-        line-height: 1.5;
-        color: {INK};
-    }}
-    .badge {{
-        display: inline-block;
-        margin: 0 8px 6px 0;
-        padding: 6px 13px;
-        border-radius: 999px;
-        background: #ffffff;
-        font-weight: 600;
-        font-size: 0.85rem;
-        color: {INK};
-    }}
-    .dots {{
-        background: #ffffff;
-        border: 2px solid #334155;
-        border-radius: 14px;
-        padding: 14px 18px;
-        letter-spacing: 4px;
-        font-size: 1.2rem;
-        white-space: nowrap;
-    }}
-    .dots i {{
-        color: {ACCENT};
-        font-style: normal;
+    .criteria-row:last-child {{
+        border-bottom: none;
     }}
     .prog-wrap {{
         height: 10px;
         border-radius: 9px;
-        background: #e7dccb;
+        background: #D5E2F2;
         margin: 10px 0 6px 0;
         overflow: hidden;
     }}
     .prog-fill {{
         height: 100%;
-        background: {ACCENT};
+        background: linear-gradient(90deg, {NAVY_MED}, {CYAN_ACCENT});
         border-radius: 9px;
     }}
     .gcs-card {{
-        background: #ffffff;
-        border: 1px solid #eadfcf;
-        border-radius: 18px;
+        background: #FFFFFF;
+        border: 1px solid #DCE6F2;
+        border-radius: 16px;
         padding: 18px 20px;
         margin-bottom: 12px;
-        box-shadow: 0 2px 10px rgba(80, 60, 30, 0.05);
+        box-shadow: 0 2px 10px rgba(15, 39, 68, 0.05);
     }}
     .gcs-card h3 {{
-        margin: 6px 0 4px 0;
-        font-size: 1.08rem;
+        margin: 4px 0 6px 0;
+        font-size: 1.05rem;
         font-weight: 800;
-        color: {INK};
+        color: {NAVY_DARK};
     }}
     .gcs-muted {{
-        color: #64748b;
-        font-size: 0.88rem;
+        color: #475569;
+        font-size: 0.87rem;
     }}
     .bar-row {{
         display: grid;
@@ -312,7 +391,7 @@ st.markdown(
     }}
     .bar-track {{
         height: 12px;
-        background: #eee6d8;
+        background: #E2E8F0;
         border-radius: 9px;
         overflow: hidden;
     }}
@@ -321,8 +400,8 @@ st.markdown(
         border-radius: 9px;
     }}
     .tips-box {{
-        background: #f0f9ff;
-        border-left: 4px solid #0284c7;
+        background: #EFF6FF;
+        border-left: 4px solid {NAVY_MED};
         border-radius: 10px;
         padding: 12px 18px;
         margin-top: 14px;
@@ -331,27 +410,28 @@ st.markdown(
         text-align: center;
         padding: 14px;
         border-radius: 14px;
-        background: #fbf7f0;
-        border: 1px dashed #d6c7b2;
+        background: #F8FAFC;
+        border: 1px dashed #93C5FD;
     }}
     .rank-pill {{
         display: inline-block;
         padding: 3px 10px;
         border-radius: 999px;
-        font-size: 0.8rem;
+        font-size: 0.78rem;
         font-weight: 700;
-        color: #ffffff;
+        color: #FFFFFF;
     }}
+    /* Nút bấm chính trong trang màu xanh dương/navy */
     div.stButton > button {{
-        border-radius: 999px !important;
-        background-color: {ACCENT} !important;
-        color: #ffffff !important;
+        border-radius: 10px !important;
+        background-color: {NAVY_MED} !important;
+        color: #FFFFFF !important;
         border: none !important;
         font-weight: 600 !important;
-        padding: 0.42rem 1.15rem !important;
+        padding: 0.48rem 1.2rem !important;
     }}
     div.stButton > button:hover {{
-        opacity: 0.92;
+        background-color: {NAVY_DARK} !important;
     }}
     </style>
     """,
@@ -478,21 +558,21 @@ def render_qr_card(target_url: str, title: str = "📱 Mã QR chia sẻ khảo s
 
 def rank_criterion(avg: float) -> tuple[str, str]:
     if avg >= 4.50:
-        return "Xuất sắc", "#16a34a"
+        return "Xuất sắc", "#0D9488"
     if avg >= 4.20:
-        return "Tốt", "#0284c7"
+        return "Tốt", "#0284C7"
     if avg >= 3.40:
-        return "Khá", "#2563eb"
+        return "Khá", "#06B6D4"
     if avg >= 2.60:
-        return "Trung bình", "#d97706"
-    return "Cần cải thiện", "#dc2626"
+        return "Trung bình", "#D97706"
+    return "Cần cải thiện", "#DC2626"
 
 
 def build_dept_comparison_svg(records: list[dict], surveys_list: list[dict], depts: list[str]) -> str:
     if not surveys_list or not depts:
         return "<div class='gcs-muted'>Chưa đủ dữ liệu để so sánh theo khoa/viện.</div>"
 
-    palette = ["#1d4ed8", "#06b6d4", "#1e293b", "#f59e0b", "#10b981"]
+    palette = ["#1D4ED8", "#06B6D4", "#0F2744", "#F59E0B", "#10B981"]
     chart_w, chart_h = 860, 270
     left_pad, top_pad, bottom_pad = 48, 22, 54
     plot_w = chart_w - left_pad - 24
@@ -504,11 +584,10 @@ def build_dept_comparison_svg(records: list[dict], surveys_list: list[dict], dep
     bar_w = min(14.0, (grp_w * 0.68) / max(n_dept, 1))
 
     parts = [f'<svg viewBox="0 0 {chart_w} {chart_h}" width="100%">']
-    # Lưới điểm 1..5
     for val in [1, 2, 3, 4, 5]:
         y = top_pad + plot_h * (1.0 - (val - 1) / 4.0)
-        parts.append(f'<line x1="{left_pad}" y1="{y:.1f}" x2="{chart_w - 20}" y2="{y:.1f}" stroke="#e5e7eb" stroke-width="1"/>')
-        parts.append(f'<text x="{left_pad - 8}" y="{y + 4:.1f}" font-size="11" text-anchor="end" fill="#64748b">{val}</text>')
+        parts.append(f'<line x1="{left_pad}" y1="{y:.1f}" x2="{chart_w - 20}" y2="{y:.1f}" stroke="#E2E8F0" stroke-width="1"/>')
+        parts.append(f'<text x="{left_pad - 8}" y="{y + 4:.1f}" font-size="11" text-anchor="end" fill="#64748B">{val}</text>')
 
     for gi, s in enumerate(surveys_list):
         grp_start = left_pad + gi * grp_w + (grp_w - n_dept * bar_w) / 2.0
@@ -528,13 +607,11 @@ def build_dept_comparison_svg(records: list[dict], surveys_list: list[dict], dep
             col = palette[di % len(palette)]
             if bh > 0:
                 parts.append(f'<rect x="{bx:.1f}" y="{by:.1f}" width="{bar_w - 1.5:.1f}" height="{bh:.1f}" rx="2" fill="{col}"/>')
-        short_lbl = s["id"]
         parts.append(
             f'<text x="{left_pad + (gi + 0.5) * grp_w:.1f}" y="{top_pad + plot_h + 18:.1f}" '
-            f'font-size="11" text-anchor="middle" fill="{INK}" font-weight="600">{esc(short_lbl)}</text>'
+            f'font-size="11" text-anchor="middle" fill="{INK}" font-weight="600">{esc(s["id"])}</text>'
         )
 
-    # Chú giải khoa/viện
     leg_x = left_pad + 10
     leg_y = chart_h - 10
     for di, d in enumerate(depts):
@@ -568,9 +645,9 @@ def build_likert_svg(records: list[dict]) -> str:
         bar_len = max_bar_w * min(100.0, pct_val) / 60.0
         y = top_pad + idx * row_h
         parts.append(f'<text x="16" y="{y + 16}" font-size="12" font-weight="700" fill="{INK}">{k}</text>')
-        parts.append(f'<rect x="{left_pad}" y="{y + 4}" width="{max_bar_w:.1f}" height="18" rx="4" fill="#f1f5f9"/>')
+        parts.append(f'<rect x="{left_pad}" y="{y + 4}" width="{max_bar_w:.1f}" height="18" rx="4" fill="#F1F5F9"/>')
         if bar_len > 0:
-            parts.append(f'<rect x="{left_pad}" y="{y + 4}" width="{bar_len:.1f}" height="18" rx="4" fill="#06b6d4"/>')
+            parts.append(f'<rect x="{left_pad}" y="{y + 4}" width="{bar_len:.1f}" height="18" rx="4" fill="{CYAN_ACCENT}"/>')
         parts.append(
             f'<text x="{left_pad + max_bar_w + 8:.1f}" y="{y + 17}" font-size="11" fill="{INK}">{pct_val:.1f}% ({counts[k]})</text>'
         )
@@ -581,7 +658,7 @@ def build_likert_svg(records: list[dict]) -> str:
 def build_radar_svg(done_map: dict, surveys_list: list[dict]) -> str:
     n = len(surveys_list)
     if n < 3:
-        return "<div class='gcs-muted'>Cần ít nhất 3 nhóm khảo sát để vẽ biểu đồ radar.</div>"
+        return "<div class='gcs-muted'>Cần ít nhất 3 nhóm tiêu chí để vẽ biểu đồ radar.</div>"
     r, c = 85, 110
 
     def pt(i, v):
@@ -591,7 +668,7 @@ def build_radar_svg(done_map: dict, surveys_list: list[dict]) -> str:
     rings = []
     for k in range(1, 6):
         pts = " ".join(f"{pt(i, k)[0]:.1f},{pt(i, k)[1]:.1f}" for i in range(n))
-        rings.append(f'<polygon points="{pts}" fill="none" stroke="#e2d8c6"/>')
+        rings.append(f'<polygon points="{pts}" fill="none" stroke="#CBD5E1"/>')
 
     poly_pts = " ".join(
         f"{pt(i, done_map.get(s['id'], 0))[0]:.1f},{pt(i, done_map.get(s['id'], 0))[1]:.1f}"
@@ -601,12 +678,12 @@ def build_radar_svg(done_map: dict, surveys_list: list[dict]) -> str:
     for i, s in enumerate(surveys_list):
         x, y = pt(i, 5.95)
         labels.append(
-            f'<text x="{x:.1f}" y="{y:.1f}" font-size="8" text-anchor="middle" fill="{INK}">{esc(s["id"])}</text>'
+            f'<text x="{x:.1f}" y="{y:.1f}" font-size="8.5" text-anchor="middle" fill="{INK}">{esc(s["id"])}</text>'
         )
     return (
         f'<svg viewBox="-35 0 290 225" width="100%">'
         f'{"".join(rings)}'
-        f'<polygon points="{poly_pts}" fill="rgba(244,124,90,.3)" stroke="{ACCENT}" stroke-width="2"/>'
+        f'<polygon points="{poly_pts}" fill="rgba(37, 99, 235, 0.24)" stroke="{BLUE_ACCENT}" stroke-width="2"/>'
         f'{"".join(labels)}'
         f"</svg>"
     )
@@ -670,40 +747,37 @@ if "done" not in st.session_state:
     st.session_state.done = {}
 if "cur" not in st.session_state:
     st.session_state.cur = None
+if "show_survey_cards" not in st.session_state:
+    st.session_state.show_survey_cards = False
 if "admin_step" not in st.session_state:
     st.session_state.admin_step = 1
 if "admin_pass1_ok" not in st.session_state:
     st.session_state.admin_pass1_ok = False
+if "admin_section" not in st.session_state:
+    st.session_state.admin_section = "Dashboard"
 
 surveys = st.session_state.surveys
 valid_ids = {s["id"] for s in surveys}
 st.session_state.done = {k: v for k, v in st.session_state.done.items() if k in valid_ids}
 
-# ===== PHẦN 5: THANH BÊN CHỌN ĐỐI TƯỢNG =====
+# ===== PHẦN 5: THANH ĐIỀU HƯỚNG XANH NAVY BÊN TRÁI =====
 with st.sidebar:
-    st.markdown(f"## {esc(APP_NAME)}")
-    st.markdown("**Chọn đối tượng sử dụng:**")
-    if st.button("🎓 Sinh viên (Khảo sát ẩn danh)", use_container_width=True):
-        st.session_state.role = "student"
-        st.rerun()
-    if st.button("🔐 Nhà quản lý (Xác thực 2 lớp)", use_container_width=True):
-        st.session_state.role = "admin"
-        st.rerun()
+    st.markdown(f"### 🎓 {esc(UNIT_NAME)}")
+    st.markdown(f"**{esc(APP_NAME)}**")
 
-    st.divider()
     if st.session_state.role == "student":
-        st.caption("Chế độ hiện tại: **Sinh viên**")
+        st.caption(f"Trạng thái: {'Ẩn danh' if st.session_state.student_anon else st.session_state.student_alias} · {st.session_state.student_year}")
+        st.divider()
         anon_choice = st.checkbox("Làm khảo sát ẩn danh", value=st.session_state.student_anon)
         st.session_state.student_anon = anon_choice
         if anon_choice:
             st.session_state.student_alias = "Ẩn danh"
-            st.caption("Danh tính: Ẩn danh hoàn toàn")
         else:
             st.session_state.student_alias = st.text_input(
                 "Biệt danh (không bắt buộc)", value=st.session_state.student_alias
             ).strip() or "Ẩn danh"
         st.session_state.student_dept = st.selectbox(
-            "N1. Khoa / Viện / Đơn vị",
+            "1. Khoa / Viện (N1)",
             DEPARTMENTS,
             index=DEPARTMENTS.index(st.session_state.student_dept) if st.session_state.student_dept in DEPARTMENTS else 0,
         )
@@ -712,19 +786,39 @@ with st.sidebar:
             ["Năm 1", "Năm 2", "Năm 3", "Năm 4", "Năm 5+"],
             index=["Năm 1", "Năm 2", "Năm 3", "Năm 4", "Năm 5+"].index(st.session_state.student_year),
         )
+        st.divider()
+        if st.button("🎓 Khảo sát (Sinh viên)", use_container_width=True):
+            st.session_state.role = "student"
+            st.rerun()
+        if st.button("🔐 Cổng Nhà quản lý", use_container_width=True):
+            st.session_state.role = "admin"
+            st.rerun()
     else:
-        st.caption("Chế độ hiện tại: **Nhà quản lý**")
+        st.caption("Vai trò: Nhà quản lý")
+        st.divider()
         if st.session_state.admin_step == 3:
-            st.success("Đã xác thực đủ 2 lớp mật khẩu.")
-            if st.button("Đăng xuất nhà quản lý", use_container_width=True):
+            nav_items = [
+                ("Dashboard", "📊 Dashboard"),
+                ("Quản lý khảo sát", "📝 Quản lý khảo sát"),
+                ("Dữ liệu sinh viên", "🗂️ Dữ liệu sinh viên"),
+            ]
+            for sec_key, sec_lbl in nav_items:
+                if st.button(sec_lbl, key=f"nav_{sec_key}", use_container_width=True):
+                    st.session_state.admin_section = sec_key
+                    st.rerun()
+            st.divider()
+            if st.button("🚪 Đăng xuất quản lý", use_container_width=True):
                 st.session_state.admin_step = 1
                 st.session_state.admin_pass1_ok = False
                 st.rerun()
         else:
             st.caption(f"Tiến độ xác thực: Lớp {st.session_state.admin_step}/2")
+        if st.button("🎓 Về trang Sinh viên", use_container_width=True):
+            st.session_state.role = "student"
+            st.rerun()
 
 
-# ===== PHẦN 6: LUỒNG NHÀ QUẢN LÝ =====
+# ===== PHẦN 6: LUỒNG NHÀ QUẢN LÝ (XÁC THỰC 2 LỚP + DASHBOARD + TẠO/XÓA + DỮ LIỆU) =====
 if st.session_state.role == "admin":
     pass1_expected, pass2_expected = get_admin_credentials()
     if pass1_expected == DEFAULT_PASS_1:
@@ -732,9 +826,8 @@ if st.session_state.role == "admin":
     if pass2_expected == DEFAULT_PASS_2:
         pass2_expected = "Giang dang yeu"
 
-    st.markdown('<div class="gcs-card"><h2>🔐 Cổng Nhà quản lý (Xác thực 2 lớp)</h2>', unsafe_allow_html=True)
-
     if st.session_state.admin_step < 3:
+        st.markdown('<div class="gcs-card"><h2>🔐 Cổng Nhà quản lý (Xác thực 2 lớp)</h2>', unsafe_allow_html=True)
         if not st.session_state.admin_pass1_ok:
             st.markdown("### Lớp 1/2: Nhập mật khẩu quản lý chính")
             with st.form("admin_layer_1"):
@@ -767,19 +860,12 @@ if st.session_state.role == "admin":
         st.markdown("</div>", unsafe_allow_html=True)
         st.stop()
 
-    st.markdown("</div>", unsafe_allow_html=True)
-
-    tab_dash, tab_create_del, tab_data = st.tabs(
-        ["📊 Dashboard đánh giá", "📝 Tạo & Xóa khảo sát", "🗂️ Quản lý dữ liệu sinh viên"]
-    )
-
     records = st.session_state.records
 
-    # --- TAB 1: DASHBOARD ĐÁNH GIÁ THEO MẪU ---
-    with tab_dash:
+    if st.session_state.admin_section == "Dashboard":
         st.markdown(
-            '<div class="gcs-card"><h3>📊 So sánh kết quả giữa các khoa / viện (N2 – N12)</h3>'
-            '<div class="gcs-muted">Điểm trung bình từng nhóm tiêu chí theo đơn vị đào tạo (thang điểm 1 – 5)</div>'
+            '<div class="gcs-card"><h3>So sánh kết quả giữa các khoa / viện</h3>'
+            '<div class="gcs-muted">Điểm trung bình từng nhóm tiêu chí theo khoa/viện</div>'
             f'{build_dept_comparison_svg(records, st.session_state.surveys, DEPARTMENTS)}</div>',
             unsafe_allow_html=True,
         )
@@ -787,8 +873,8 @@ if st.session_state.role == "admin":
         c_likert, c_rank = st.columns([1, 1.45])
         with c_likert:
             st.markdown(
-                '<div class="gcs-card"><h3>📶 Phân bố lựa chọn theo mức Likert</h3>'
-                '<div class="gcs-muted">Tỷ lệ % trên tổng số câu trả lời có điểm (1 – 5)</div>'
+                '<div class="gcs-card"><h3>Phân bố lựa chọn theo mức Likert</h3>'
+                '<div class="gcs-muted">Tỷ lệ % trên tổng số câu trả lời có điểm</div>'
                 f'{build_likert_svg(records)}</div>',
                 unsafe_allow_html=True,
             )
@@ -806,19 +892,19 @@ if st.session_state.role == "admin":
                     lbl, col = rank_criterion(avg)
                     avg_str = f"{avg:.2f}".replace(".", ",")
                 else:
-                    lbl, col = "Chưa có dữ liệu", "#94a3b8"
+                    lbl, col = "Chưa có dữ liệu", "#94A3B8"
                     avg_str = "0,00"
                 rows_html.append(
                     f"<tr>"
-                    f"<td style='padding:7px 6px;border-bottom:1px solid #f1f5f9;'>{esc(s['title'])}</td>"
-                    f"<td style='padding:7px 6px;border-bottom:1px solid #f1f5f9;text-align:right;font-weight:700;'>{avg_str}</td>"
-                    f"<td style='padding:7px 6px;border-bottom:1px solid #f1f5f9;text-align:right;'>"
+                    f"<td style='padding:7px 6px;border-bottom:1px solid #F1F5F9;'>{esc(s['title'])}</td>"
+                    f"<td style='padding:7px 6px;border-bottom:1px solid #F1F5F9;text-align:right;font-weight:700;'>{avg_str}</td>"
+                    f"<td style='padding:7px 6px;border-bottom:1px solid #F1F5F9;text-align:right;'>"
                     f"<span class='rank-pill' style='background:{col};'>{esc(lbl)}</span></td>"
                     f"</tr>"
                 )
             table_html = (
                 "<table style='width:100%;border-collapse:collapse;font-size:0.9rem;'>"
-                "<thead><tr style='color:#64748b;border-bottom:1px solid #e2e8f0;'>"
+                "<thead><tr style='color:#64748B;border-bottom:1px solid #E2E8F0;'>"
                 "<th style='text-align:left;padding:6px;'>Nhóm tiêu chí</th>"
                 "<th style='text-align:right;padding:6px;'>Điểm TB</th>"
                 "<th style='text-align:right;padding:6px;'>Xếp loại</th>"
@@ -826,14 +912,13 @@ if st.session_state.role == "admin":
                 f"<tbody>{''.join(rows_html)}</tbody></table>"
             )
             st.markdown(
-                '<div class="gcs-card"><h3>🏅 Xếp loại mức độ đạt được của các tiêu chí</h3>'
-                '<div class="gcs-muted">Quy ước phân loại tham khảo thang điểm 1,00 – 5,00</div>'
+                '<div class="gcs-card"><h3>Xếp loại mức độ đạt được của các tiêu chí</h3>'
+                '<div class="gcs-muted">Quy ước phân loại tham khảo do nhà trường cấu hình</div>'
                 f"{table_html}</div>",
                 unsafe_allow_html=True,
             )
 
-    # --- TAB 2: TẠO / XÓA KHẢO SÁT ---
-    with tab_create_del:
+    elif st.session_state.admin_section == "Quản lý khảo sát":
         st.markdown('<div class="gcs-card"><h3>➕ Tạo nhóm tiêu chí khảo sát mới</h3>', unsafe_allow_html=True)
         with st.form("create_survey_form", clear_on_submit=True):
             c_id, c_icon, c_title = st.columns([1, 1, 3])
@@ -861,18 +946,17 @@ if st.session_state.role == "admin":
                 elif new_id in existing_ids:
                     st.error(f"Mã tiêu chí '{new_id}' đã tồn tại. Hãy chọn mã khác.")
                 else:
-                    full_title = new_title if new_title.startswith(f"{new_id}.") else f"{new_id}. {new_title}"
                     new_survey = {
                         "id": new_id,
                         "icon": new_icon,
-                        "title": full_title,
+                        "title": new_title,
                         "desc": new_desc or "Nhóm tiêu chí khảo sát mới",
                         "qs": qs_list,
                         "tips": tips_list or ["Chủ động ôn tập và trao đổi với giảng viên để cải thiện."],
                     }
                     st.session_state.surveys.append(new_survey)
                     save_surveys(st.session_state.surveys)
-                    st.success(f"Đã tạo nhóm tiêu chí {full_title}.")
+                    st.success(f"Đã tạo nhóm tiêu chí {new_title}.")
                     st.rerun()
         st.markdown("</div>", unsafe_allow_html=True)
 
@@ -885,7 +969,7 @@ if st.session_state.role == "admin":
                 st.caption(item["desc"])
             with col_act:
                 if len(current_surveys) <= 1:
-                    st.caption("Giữ tối thiểu 1 tiêu chí")
+                    st.caption("Giữ tối thiểu 1")
                 else:
                     if st.button("Xóa", key=f"del_survey_{item['id']}"):
                         st.session_state.surveys = [x for x in current_surveys if x["id"] != item["id"]]
@@ -898,8 +982,7 @@ if st.session_state.role == "admin":
             st.divider()
         st.markdown("</div>", unsafe_allow_html=True)
 
-    # --- TAB 3: QUẢN LÝ DỮ LIỆU SINH VIÊN ---
-    with tab_data:
+    elif st.session_state.admin_section == "Dữ liệu sinh viên":
         st.markdown('<div class="gcs-card"><h3>🗂️ Quản lý dữ liệu sinh viên đã khảo sát</h3>', unsafe_allow_html=True)
         st.write(f"Tổng số lượt khảo sát đã ghi nhận: **{len(records)}**")
 
@@ -954,30 +1037,69 @@ if st.session_state.role == "admin":
     st.stop()
 
 
-# ===== PHẦN 7: LUỒNG SINH VIÊN =====
+# ===== PHẦN 7: LUỒNG SINH VIÊN (GIAO DIỆN 2 CỘT XANH NAVY GIỐNG MẪU) =====
 done = st.session_state.done
 completed_count = len(done)
 pct = (completed_count / len(surveys)) * 100 if surveys else 0.0
 display_student = "Ẩn danh" if st.session_state.student_anon else st.session_state.student_alias
+total_groups = len(surveys) + 1  # Bao gồm N1. Thông tin chung về khóa học
+total_questions = sum(len(s["qs"]) for s in surveys)
+
+col_hero, col_list = st.columns([1.25, 1])
+
+with col_hero:
+    st.markdown(
+        f"""
+        <div class="navy-hero">
+            <div class="eyebrow">{esc(SUB_TAG)}</div>
+            <h1>{esc(APP_NAME)}</h1>
+            <p class="lead">Lắng nghe người học – Nâng cao chất lượng giảng dạy – Phát triển giáo dục bền vững.</p>
+            <p class="sub">Ý kiến của bạn giúp giảng viên điều chỉnh cách dạy và giúp nhà trường cải tiến chương trình, điều kiện học tập qua từng học kỳ. (Chế độ: <b>{esc(display_student)}</b> · <b>{esc(st.session_state.student_dept)}</b>)</p>
+            <div class="hero-stats">
+                <div>
+                    <div class="hero-stat-num">{total_groups}</div>
+                    <div class="hero-stat-lbl">nhóm nội dung</div>
+                </div>
+                <div>
+                    <div class="hero-stat-num">{total_questions}</div>
+                    <div class="hero-stat-lbl">tiêu chí đánh giá</div>
+                </div>
+                <div>
+                    <div class="hero-stat-num">5</div>
+                    <div class="hero-stat-lbl">mức thang Likert</div>
+                </div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+    if st.button("📘 Bắt đầu khảo sát", use_container_width=False):
+        st.session_state.show_survey_cards = True
+        if not st.session_state.cur and surveys:
+            st.session_state.cur = surveys[0]["id"]
+        st.rerun()
+
+with col_list:
+    st.markdown('<div class="navy-panel-hdr">Bộ tiêu chí khảo sát</div>', unsafe_allow_html=True)
+    list_rows = [
+        f'<div class="criteria-row"><span>1. Thông tin chung về khóa học ({esc(st.session_state.student_dept)})</span><span style="color:#0284C7;font-weight:700;">✓</span></div>'
+    ]
+    for s in surveys:
+        status_mark = (
+            f'<span style="color:#0D9488;font-weight:700;">{done[s["id"]]}/5</span>'
+            if s["id"] in done
+            else '<span style="color:#94A3B8;">Chưa làm</span>'
+        )
+        list_rows.append(f'<div class="criteria-row"><span>{esc(s["title"])}</span>{status_mark}</div>')
+    st.markdown(f'<div class="criteria-list-card">{"".join(list_rows)}</div>', unsafe_allow_html=True)
 
 st.markdown(
-    f"""
-    <div class="hero">
-        <div>
-            <h1>{HERO_TITLE}</h1>
-            <p>Chế độ: <b>{esc(display_student)}</b> · Khoa/Viện: <b>{esc(st.session_state.student_dept)}</b> ({esc(st.session_state.student_year)}). {esc(HERO_DESC)}</p>
-            <span class="badge">Khảo sát ẩn danh</span>
-            <span class="badge">12 nhóm tiêu chí N1–N12</span>
-            <span class="badge">Gợi ý học tập cá nhân hóa</span>
-        </div>
-        <div class="dots">○ ○ ○ <i>●</i> ○</div>
-    </div>
-    <div class="prog-wrap"><div class="prog-fill" style="width:{pct:.0f}%"></div></div>
-    <div class="gcs-muted">Đã hoàn thành {completed_count}/{len(surveys)} nhóm tiêu chí đánh giá</div>
-    """,
+    f'<div class="prog-wrap"><div class="prog-fill" style="width:{pct:.0f}%"></div></div>'
+    f'<div class="gcs-muted">Tiến độ hoàn thành: {completed_count}/{len(surveys)} nhóm tiêu chí đánh giá</div>',
     unsafe_allow_html=True,
 )
 
+# Form làm khảo sát đang mở
 if st.session_state.cur and st.session_state.cur in valid_ids:
     s_cur = next(x for x in surveys if x["id"] == st.session_state.cur)
     st.markdown(
@@ -1045,7 +1167,8 @@ if st.session_state.cur and st.session_state.cur in valid_ids:
             st.session_state.cur = None
             st.rerun()
 
-st.markdown("### Các nhóm tiêu chí khảo sát (N2 – N12)")
+# Thẻ chọn từng nhóm tiêu chí khảo sát
+st.markdown("### Chọn nhóm tiêu chí để thực hiện khảo sát")
 cols = st.columns(4)
 for idx, s in enumerate(surveys):
     with cols[idx % 4]:
@@ -1057,7 +1180,7 @@ for idx, s in enumerate(surveys):
         st.markdown(
             f"""
             <div class="gcs-card">
-                <div style="font-size:1.6rem;">{esc(s['icon'])}</div>
+                <div style="font-size:1.5rem;">{esc(s['icon'])}</div>
                 <h3>{esc(s['title'])}</h3>
                 <div class="gcs-muted">{esc(s['desc'])}</div>
                 {score_txt}
@@ -1065,11 +1188,12 @@ for idx, s in enumerate(surveys):
             """,
             unsafe_allow_html=True,
         )
-        btn_label = "Làm lại" if s["id"] in done else "Bắt đầu"
+        btn_label = "Làm lại" if s["id"] in done else "Khảo sát"
         if st.button(btn_label, key=f"open_{s['id']}", use_container_width=True):
             st.session_state.cur = s["id"]
             st.rerun()
 
+# Kết quả & Gợi ý học tập
 st.markdown("### Kết quả khảo sát & Gợi ý học tập của bạn")
 if not done:
     st.markdown(
