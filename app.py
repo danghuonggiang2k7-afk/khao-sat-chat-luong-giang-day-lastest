@@ -537,21 +537,39 @@ def post_to_sheet(payload: dict) -> bool:
         return False
 
 
+def _normalize_url(url: str | None) -> str:
+    if not url:
+        return ""
+    u = str(url).strip()
+    if not u:
+        return ""
+    if not u.startswith(("http://", "https://")):
+        u = "https://" + u
+    return u.rstrip("/")
+
+
 def get_active_app_url(override_url: str | None = None) -> str:
-    if override_url and str(override_url).strip():
-        return str(override_url).strip().rstrip("/")
+    # 1. Ưu tiên Secrets nếu bạn cấu hình URL web mới trên Streamlit Cloud
     try:
         secret_url = st.secrets.get("APP_URL", "")
         if secret_url:
-            return str(secret_url).strip().rstrip("/")
+            return _normalize_url(secret_url)
     except Exception:
         pass
+
+    # 2. Fallback về biến APP_URL ở đầu file (nếu có)
     global_url = globals().get("APP_URL", "")
-    return str(global_url).strip().rstrip("/")
+    if global_url:
+        return _normalize_url(global_url)
+
+    # 3. Cuối cùng mới dùng override_url
+    return _normalize_url(override_url)
 
 
 def build_share_url(base_url: str, params: dict | None = None) -> str:
-    clean_base = (base_url or "").strip().rstrip("/")
+    clean_base = _normalize_url(base_url)
+    if not clean_base:
+        return ""
     if not params:
         return clean_base
     filtered = {k: v for k, v in params.items() if v not in (None, "")}
@@ -561,9 +579,10 @@ def build_share_url(base_url: str, params: dict | None = None) -> str:
     return f"{clean_base}{sep}{urllib.parse.urlencode(filtered)}"
 
 
-def get_qr_image_url(target_url: str, size: int = 220) -> str:
+def get_qr_image_url(target_url: str, size: int = 220, cache_tag: str = "") -> str:
     encoded = urllib.parse.quote(target_url, safe="")
-    return f"https://api.qrserver.com/v1/create-qr-code/?size={size}x{size}&margin=10&data={encoded}"
+    tag = f"&v={urllib.parse.quote(cache_tag, safe='')}" if cache_tag else ""
+    return f"https://api.qrserver.com/v1/create-qr-code/?size={size}x{size}&margin=10&data={encoded}{tag}"
 
 
 def build_qr_png_bytes(target_url: str) -> bytes | None:
@@ -589,8 +608,8 @@ def render_qr_card(
 ):
     base_url = get_active_app_url(target_url)
     final_url = build_share_url(base_url, share_params)
-    qr_url = get_qr_image_url(final_url, size=220)
-    qr_bytes = build_qr_png_bytes(final_url)
+    qr_bytes = build_qr_png_bytes(final_url) if final_url else None
+    qr_url = get_qr_image_url(final_url, size=220, cache_tag=final_url) if final_url else ""
 
     st.markdown(f'<div class="gcs-card"><h3>{esc(title)}</h3>', unsafe_allow_html=True)
     c_qr, c_info = st.columns([1, 1.8])
@@ -598,12 +617,14 @@ def render_qr_card(
         st.markdown('<div class="qr-box">', unsafe_allow_html=True)
         if qr_bytes is not None:
             st.image(qr_bytes, width=165, caption="Quét để mở khảo sát")
-        else:
+        elif qr_url:
             st.image(qr_url, width=165, caption="Quét để mở khảo sát")
+        else:
+            st.caption("Chưa có URL trang web")
         st.markdown("</div>", unsafe_allow_html=True)
     with c_info:
         st.write("Sinh viên có thể quét mã QR bằng camera điện thoại để truy cập nhanh:")
-        st.code(final_url, language=None)
+        st.code(final_url or "(chưa cấu hình APP_URL)", language=None)
         if qr_bytes is not None:
             st.download_button(
                 label="⬇️ Tải mã QR (.png)",
@@ -613,7 +634,6 @@ def render_qr_card(
                 key=f"dl_qr_{key_suffix}",
             )
     st.markdown("</div>", unsafe_allow_html=True)
-
 
 def rank_criterion(avg: float) -> tuple[str, str]:
     if avg >= 4.50:
