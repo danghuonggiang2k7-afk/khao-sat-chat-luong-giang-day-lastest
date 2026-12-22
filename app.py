@@ -542,17 +542,37 @@ def get_qr_image_url(target_url: str, size: int = 220) -> str:
     return f"https://api.qrserver.com/v1/create-qr-code/?size={size}x{size}&margin=10&data={encoded}"
 
 
-def render_qr_card(target_url: str, title: str = "📱 Mã QR chia sẻ khảo sát", key_suffix: str = "default"):
-    qr_url = get_qr_image_url(target_url, size=220)
+def render_qr_card(
+    target_url: str | None = None,
+    title: str = "📱 Mã QR chia sẻ khảo sát",
+    key_suffix: str = "default",
+    share_params: dict | None = None,
+):
+    base_url = get_active_app_url(target_url)
+    final_url = build_share_url(base_url, share_params)
+    qr_url = get_qr_image_url(final_url, size=220)
+    qr_bytes = build_qr_png_bytes(final_url)
+
     st.markdown(f'<div class="gcs-card"><h3>{esc(title)}</h3>', unsafe_allow_html=True)
     c_qr, c_info = st.columns([1, 1.8])
     with c_qr:
         st.markdown('<div class="qr-box">', unsafe_allow_html=True)
-        st.image(qr_url, width=165, caption="Quét để mở khảo sát")
+        if qr_bytes is not None:
+            st.image(qr_bytes, width=165, caption="Quét để mở khảo sát")
+        else:
+            st.image(qr_url, width=165, caption="Quét để mở khảo sát")
         st.markdown("</div>", unsafe_allow_html=True)
     with c_info:
         st.write("Sinh viên có thể quét mã QR bằng camera điện thoại để truy cập nhanh:")
-        st.code(target_url, language=None)
+        st.code(final_url, language=None)
+        if qr_bytes is not None:
+            st.download_button(
+                label="⬇️ Tải mã QR (.png)",
+                data=qr_bytes,
+                file_name=f"qr_khao_sat_{key_suffix}.png",
+                mime="image/png",
+                key=f"dl_qr_{key_suffix}",
+            )
     st.markdown("</div>", unsafe_allow_html=True)
 
 
