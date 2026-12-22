@@ -537,9 +537,48 @@ def post_to_sheet(payload: dict) -> bool:
         return False
 
 
+def get_active_app_url(override_url: str | None = None) -> str:
+    if override_url and str(override_url).strip():
+        return str(override_url).strip().rstrip("/")
+    try:
+        secret_url = st.secrets.get("APP_URL", "")
+        if secret_url:
+            return str(secret_url).strip().rstrip("/")
+    except Exception:
+        pass
+    global_url = globals().get("APP_URL", "")
+    return str(global_url).strip().rstrip("/")
+
+
+def build_share_url(base_url: str, params: dict | None = None) -> str:
+    clean_base = (base_url or "").strip().rstrip("/")
+    if not params:
+        return clean_base
+    filtered = {k: v for k, v in params.items() if v not in (None, "")}
+    if not filtered:
+        return clean_base
+    sep = "&" if "?" in clean_base else "?"
+    return f"{clean_base}{sep}{urllib.parse.urlencode(filtered)}"
+
+
 def get_qr_image_url(target_url: str, size: int = 220) -> str:
     encoded = urllib.parse.quote(target_url, safe="")
     return f"https://api.qrserver.com/v1/create-qr-code/?size={size}x{size}&margin=10&data={encoded}"
+
+
+def build_qr_png_bytes(target_url: str) -> bytes | None:
+    try:
+        import qrcode  # type: ignore
+
+        qr = qrcode.QRCode(version=1, box_size=8, border=2)
+        qr.add_data(target_url)
+        qr.make(fit=True)
+        img = qr.make_image(fill_color="#0F2744", back_color="white")
+        buf = io.BytesIO()
+        img.save(buf, format="PNG")
+        return buf.getvalue()
+    except Exception:
+        return None
 
 
 def render_qr_card(
